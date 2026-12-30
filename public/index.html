@@ -272,6 +272,108 @@
     .direction-pad button[data-direction="down"] { grid-column: 2; grid-row: 2; }
     .direction-pad button[data-direction="right"] { grid-column: 3; grid-row: 2; }
 
+    .number-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .number-grid button {
+      min-height: 40px;
+      border: 1px solid #d8e1d7;
+      border-radius: 9px;
+      background: #fff;
+      color: #365348;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .number-grid button:hover { background: #f0f5ef; }
+    .number-grid .wide { grid-column: span 3; }
+
+    .puzzle-board {
+      display: grid;
+      width: min(100%, 450px);
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      margin: 0 auto;
+      overflow: hidden;
+      border: 2px solid #496657;
+      border-radius: 10px;
+      background: #fff;
+      touch-action: manipulation;
+    }
+
+    .puzzle-cell {
+      display: grid;
+      min-width: 0;
+      aspect-ratio: 1;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-right: 1px solid #d9e2d8;
+      border-bottom: 1px solid #d9e2d8;
+      background: #fff;
+      color: #365c49;
+      font-size: clamp(.85rem, 3.5vw, 1.25rem);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .puzzle-cell:nth-child(3n) { border-right: 2px solid #829587; }
+    .puzzle-cell:nth-child(9n) { border-right: 0; }
+    .puzzle-cell:nth-child(n + 19):nth-child(-n + 27),
+    .puzzle-cell:nth-child(n + 46):nth-child(-n + 54) { border-bottom: 2px solid #829587; }
+    .puzzle-cell.given { color: #293b32; font-weight: 850; }
+    .puzzle-cell.related { background: #f1f6f0; }
+    .puzzle-cell.same-number { background: #e1eee3; }
+    .puzzle-cell.selected { position: relative; z-index: 1; background: #cfe3d2; box-shadow: inset 0 0 0 2px #4f8766; }
+    .puzzle-cell.conflict { color: #a33c32; background: #fff0ed; }
+    .puzzle-cell:focus-visible { position: relative; z-index: 2; }
+
+    .tile-board {
+      display: grid;
+      width: min(100%, 440px);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(6px, 2vw, 10px);
+      margin: 0 auto;
+      padding: clamp(7px, 2vw, 11px);
+      border: 1px solid #d8cbbb;
+      border-radius: 14px;
+      background: #b9aa98;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .tile {
+      display: grid;
+      aspect-ratio: 1;
+      place-items: center;
+      border-radius: 9px;
+      background: rgba(238, 228, 216, .55);
+      color: #51483e;
+      font-size: clamp(1rem, 6vw, 2rem);
+      font-weight: 850;
+      transition: background .12s ease, transform .12s ease;
+    }
+
+    .tile[data-value="2"] { background: #f6eee3; }
+    .tile[data-value="4"] { background: #f3e4ca; }
+    .tile[data-value="8"] { background: #e9ad75; color: #fff; }
+    .tile[data-value="16"] { background: #df875d; color: #fff; }
+    .tile[data-value="32"] { background: #d96d54; color: #fff; }
+    .tile[data-value="64"] { background: #c94e38; color: #fff; }
+    .tile[data-value="128"], .tile[data-value="256"], .tile[data-value="512"] { background: #d4b956; color: #fff; font-size: clamp(.9rem, 5vw, 1.65rem); }
+    .tile[data-value="1024"], .tile[data-value="2048"] { background: #b99a35; color: #fff; font-size: clamp(.8rem, 4vw, 1.35rem); }
+    .tile-score { margin: 12px 2px 0; color: var(--muted); font-size: .86rem; text-align: right; }
+    .game-controls-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+    .game-controls-row > * { flex: 1; }
+    .difficulty-select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #d9e2d8; border-radius: 9px; background: #fff; color: #24332f; }
+    .sudoku-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; }
+    .sudoku-actions button { min-height: 38px; border: 1px solid #d8e1d7; border-radius: 9px; background: #fff; color: #365348; font-weight: 750; cursor: pointer; }
+    .sudoku-actions button:hover { background: #f0f5ef; }
+
     input[type="number"] {
       width: 100%;
       margin-top: 7px;
@@ -307,6 +409,9 @@
     @media (max-width: 720px) {
       body { padding: 28px 14px 40px; }
       .game-layout { grid-template-columns: 1fr; }
+      .game-picker { flex-wrap: wrap; }
+      .game-picker button { flex: 1 1 calc(25% - 8px); }
+      .game-picker .main-menu-button { flex: 1 1 100%; }
       .game-cards { grid-template-columns: 1fr; }
       .home-menu { padding: 22px; }
       .game-card { grid-template-columns: 120px minmax(0, 1fr); gap: 13px; padding: 13px; }
@@ -325,7 +430,7 @@
       .experience-switch { grid-column: 1 / -1; grid-row: 2; width: 100%; flex-basis: auto; }
       .home-menu { padding: 20px 16px; }
       .game-card { grid-template-columns: 112px minmax(0, 1fr); }
-      .game-picker .main-menu-button { flex: 0 0 auto; }
+      .game-picker .main-menu-button { flex: 1 1 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -417,6 +522,48 @@
             <span class="game-card-cta">Play Snake →</span>
           </span>
         </button>
+        <button class="game-card" id="play-2048" type="button">
+          <span class="game-card-art" aria-hidden="true">
+            <svg viewBox="0 0 160 120" role="presentation">
+              <rect x="25" y="12" width="110" height="96" rx="14" fill="#b9aa98"/>
+              <g font-family="system-ui,sans-serif" font-size="16" font-weight="800" text-anchor="middle">
+                <rect x="34" y="21" width="25" height="25" rx="5" fill="#f6eee3"/><text x="46.5" y="40" fill="#51483e">2</text>
+                <rect x="65" y="21" width="25" height="25" rx="5" fill="#e9ad75"/><text x="77.5" y="40" fill="#fff">8</text>
+                <rect x="96" y="21" width="25" height="25" rx="5" fill="#f3e4ca"/><text x="108.5" y="40" fill="#51483e">4</text>
+                <rect x="34" y="52" width="25" height="25" rx="5" fill="#df875d"/><text x="46.5" y="71" fill="#fff">16</text>
+                <rect x="65" y="52" width="25" height="25" rx="5" fill="#f6eee3"/><text x="77.5" y="71" fill="#51483e">2</text>
+                <rect x="96" y="52" width="25" height="25" rx="5" fill="#d4b956"/><text x="108.5" y="71" fill="#fff">128</text>
+                <rect x="34" y="83" width="25" height="16" rx="5" fill="#f3e4ca"/>
+                <rect x="65" y="83" width="25" height="16" rx="5" fill="#c94e38"/>
+                <rect x="96" y="83" width="25" height="16" rx="5" fill="#f6eee3"/>
+              </g>
+            </svg>
+          </span>
+          <span class="game-card-copy">
+            <span class="game-card-title">2048</span>
+            <span class="game-card-description">Slide and combine matching tiles to reach 2048.</span>
+            <span class="game-card-cta">Play 2048 →</span>
+          </span>
+        </button>
+        <button class="game-card" id="play-sudoku" type="button">
+          <span class="game-card-art" aria-hidden="true">
+            <svg viewBox="0 0 160 120" role="presentation">
+              <rect x="28" y="10" width="104" height="100" rx="12" fill="#fff" stroke="#aebdaf" stroke-width="3"/>
+              <path d="M62 12v96M97 12v96M30 43h100M30 77h100" stroke="#aebdaf" stroke-width="2"/>
+              <path d="M63 12v96M97 12v96M30 44h100M30 77h100" stroke="#aebdaf" stroke-width="2"/>
+              <g fill="#365c49" font-family="system-ui,sans-serif" font-size="17" font-weight="700" text-anchor="middle">
+                <text x="45" y="35">5</text><text x="80" y="35">3</text><text x="115" y="35">7</text>
+                <text x="45" y="68">6</text><text x="80" y="68">1</text><text x="115" y="68">9</text>
+                <text x="45" y="101">8</text><text x="80" y="101">4</text><text x="115" y="101">2</text>
+              </g>
+            </svg>
+          </span>
+          <span class="game-card-copy">
+            <span class="game-card-title">Sudoku</span>
+            <span class="game-card-description">Fill the grid so every row, column, and box has 1–9.</span>
+            <span class="game-card-cta">Play Sudoku →</span>
+          </span>
+        </button>
       </div>
     </section>
 
@@ -431,6 +578,8 @@
       <nav class="game-picker" aria-label="Choose a game">
         <button id="pick-minesweeper" type="button" aria-pressed="true">Minesweeper</button>
         <button id="pick-snake" type="button" aria-pressed="false">Snake</button>
+        <button id="pick-2048" type="button" aria-pressed="false">2048</button>
+        <button id="pick-sudoku" type="button" aria-pressed="false">Sudoku</button>
         <button class="main-menu-button" id="back-to-menu" type="button">Main menu</button>
       </nav>
 
@@ -511,6 +660,71 @@
           </aside>
         </div>
       </div>
+
+      <div id="game-2048" hidden>
+        <div class="game-layout">
+          <section class="panel board-panel" aria-labelledby="game-2048-title">
+            <div class="board-heading">
+              <h2 id="game-2048-title">2048</h2>
+              <span class="board-size">4 × 4</span>
+            </div>
+            <div class="status" id="game-2048-status" role="status" aria-live="polite">Use the arrow keys or buttons to slide the tiles.</div>
+            <div class="tile-board" id="tile-board" role="grid" aria-label="2048 game board" tabindex="0"></div>
+            <p class="tile-score" id="tile-score">Score: 0</p>
+          </section>
+          <aside class="side-panel">
+            <section class="panel settings">
+              <h2>How to play</h2>
+              <p>Use the arrow keys, WASD, or the direction buttons to slide every tile. Matching numbers merge. Reach 2048 to win.</p>
+              <button class="primary" id="restart-2048" type="button">New game</button>
+              <div class="direction-pad" aria-label="2048 direction controls">
+                <button type="button" data-2048-direction="up" aria-label="Slide up">↑</button>
+                <button type="button" data-2048-direction="left" aria-label="Slide left">←</button>
+                <button type="button" data-2048-direction="down" aria-label="Slide down">↓</button>
+                <button type="button" data-2048-direction="right" aria-label="Slide right">→</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      <div id="sudoku-game" hidden>
+        <div class="game-layout">
+          <section class="panel board-panel" aria-labelledby="sudoku-title">
+            <div class="board-heading">
+              <h2 id="sudoku-title">Sudoku</h2>
+              <span class="board-size" id="sudoku-difficulty-label">Easy</span>
+            </div>
+            <div class="status" id="sudoku-status" role="status" aria-live="polite">Select a square and enter a number.</div>
+            <div class="puzzle-board" id="sudoku-board" role="grid" aria-label="Sudoku puzzle"></div>
+          </section>
+          <aside class="side-panel">
+            <section class="panel settings">
+              <h2>New puzzle</h2>
+              <p>Each puzzle has one solution. Fill every row, column, and 3 × 3 box with 1–9.</p>
+              <label for="sudoku-difficulty">Difficulty</label>
+              <select class="difficulty-select" id="sudoku-difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <button class="primary" id="new-sudoku" type="button">New puzzle</button>
+              <div class="number-grid" id="sudoku-numbers" aria-label="Sudoku number pad">
+                <button type="button" data-sudoku-value="1">1</button>
+                <button type="button" data-sudoku-value="2">2</button>
+                <button type="button" data-sudoku-value="3">3</button>
+                <button type="button" data-sudoku-value="4">4</button>
+                <button type="button" data-sudoku-value="5">5</button>
+                <button type="button" data-sudoku-value="6">6</button>
+                <button type="button" data-sudoku-value="7">7</button>
+                <button type="button" data-sudoku-value="8">8</button>
+                <button type="button" data-sudoku-value="9">9</button>
+                <button class="wide" type="button" data-sudoku-value="0">Erase</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
     </div>
 
     <footer>Play right in your browser. No account needed to play.</footer>
@@ -548,6 +762,8 @@
     const showBooksButton = document.querySelector("#show-books");
     const playMinesweeperButton = document.querySelector("#play-minesweeper");
     const playSnakeButton = document.querySelector("#play-snake");
+    const play2048Button = document.querySelector("#play-2048");
+    const playSudokuButton = document.querySelector("#play-sudoku");
     const backToMenuButton = document.querySelector("#back-to-menu");
     const newGameButton = document.querySelector("#new-game");
     const scenery = document.querySelector("#scenery");
@@ -555,18 +771,31 @@
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const minesweeperGame = document.querySelector("#minesweeper-game");
     const snakeGame = document.querySelector("#snake-game");
+    const game2048 = document.querySelector("#game-2048");
+    const sudokuGame = document.querySelector("#sudoku-game");
     const minesweeperPicker = document.querySelector("#pick-minesweeper");
     const snakePicker = document.querySelector("#pick-snake");
+    const game2048Picker = document.querySelector("#pick-2048");
+    const sudokuPicker = document.querySelector("#pick-sudoku");
     const snakeCanvas = document.querySelector("#snake-board");
     const snakeContext = snakeCanvas.getContext("2d");
     const snakeStatus = document.querySelector("#snake-status");
     const snakeScoreElement = document.querySelector("#snake-score");
     const snakeStartButton = document.querySelector("#snake-start");
+    const tileBoard = document.querySelector("#tile-board");
+    const tileScoreElement = document.querySelector("#tile-score");
+    const tileStatus = document.querySelector("#game-2048-status");
+    const sudokuBoard = document.querySelector("#sudoku-board");
+    const sudokuStatus = document.querySelector("#sudoku-status");
+    const sudokuDifficulty = document.querySelector("#sudoku-difficulty");
+    const sudokuDifficultyLabel = document.querySelector("#sudoku-difficulty-label");
     const pageTitle = document.querySelector("header h1");
     const pageIntro = document.querySelector("header .intro");
     const arcadeIntro = "Choose a game to play, or explore the reading nook coming soon.";
     const minesweeperIntro = "Find every safe square without hitting a mine. Pick a board size, then uncover a cell to begin.";
     const snakeIntro = "A classic arcade challenge. Guide your snake, collect cherries, and see how long you can grow.";
+    const game2048Intro = "Slide the tiles, combine matching numbers, and aim for 2048.";
+    const sudokuIntro = "Use logic to fill every row, column, and 3 × 3 box with the numbers 1–9.";
     const booksIntro = "A new reading nook is on its way.";
 
     const encouragements = [
@@ -609,6 +838,17 @@
     let snakeRunning = false;
     let snakeHasStarted = false;
     let snakeGameOver = false;
+    let tiles2048 = [];
+    let score2048 = 0;
+    let game2048Over = false;
+    let game2048Won = false;
+    let sudokuSolution = [];
+    let sudokuPuzzle = [];
+    let sudokuValues = [];
+    let sudokuGivens = [];
+    let sudokuSelection = 0;
+    let sudokuComplete = false;
+    let tilePointerStart = null;
 
     function cancelTouchGesture() {
       if (!touchGesture) return;
@@ -711,9 +951,16 @@
         pageIntro.textContent = arcadeIntro;
         document.title = "VP Mini Arcade — Games";
       } else {
-        pageTitle.textContent = activeGame === "snake" ? "Snake" : "Minesweeper";
-        pageIntro.textContent = activeGame === "snake" ? snakeIntro : minesweeperIntro;
-        document.title = activeGame === "snake" ? "VP Mini Arcade — Snake" : "VP Mini Arcade — Minesweeper";
+        const pageDetails = {
+          minesweeper: ["Minesweeper", minesweeperIntro],
+          snake: ["Snake", snakeIntro],
+          "2048": ["2048", game2048Intro],
+          sudoku: ["Sudoku", sudokuIntro]
+        };
+        const [title, intro] = pageDetails[activeGame];
+        pageTitle.textContent = title;
+        pageIntro.textContent = intro;
+        document.title = `VP Mini Arcade — ${title}`;
       }
     }
 
@@ -745,10 +992,14 @@
       booksMode = false;
       showingMainMenu = false;
       if (game === "snake") resetSnake();
+      else if (game === "2048") reset2048();
+      else if (game === "sudoku") createSudokuGame();
       else startNewGame(rows, cols);
       switchGame(game);
       updatePageView();
       if (game === "snake") snakeStartButton.focus({ preventScroll: true });
+      else if (game === "2048") tileBoard.focus({ preventScroll: true });
+      else if (game === "sudoku") sudokuBoard.querySelector("button").focus({ preventScroll: true });
       else boardElement.querySelector("button").focus({ preventScroll: true });
     }
 
@@ -762,14 +1013,28 @@
       }
 
       activeGame = game;
-      const isSnake = game === "snake";
-      minesweeperGame.hidden = isSnake;
-      snakeGame.hidden = !isSnake;
-      minesweeperPicker.setAttribute("aria-pressed", String(!isSnake));
-      snakePicker.setAttribute("aria-pressed", String(isSnake));
+      const gameSections = {
+        minesweeper: minesweeperGame,
+        snake: snakeGame,
+        "2048": game2048,
+        sudoku: sudokuGame
+      };
+      const gamePickers = {
+        minesweeper: minesweeperPicker,
+        snake: snakePicker,
+        "2048": game2048Picker,
+        sudoku: sudokuPicker
+      };
+      for (const [name, section] of Object.entries(gameSections)) {
+        section.hidden = name !== game;
+        gamePickers[name].setAttribute("aria-pressed", String(name === game));
+      }
+      if (game === "minesweeper" && boardElement.children.length === 0) startNewGame(rows, cols);
+      if (game === "2048" && tiles2048.length === 0) reset2048();
+      if (game === "sudoku" && sudokuPuzzle.length === 0) createSudokuGame();
       updatePageView();
 
-      if (isSnake) drawSnake();
+      if (game === "snake") drawSnake();
     }
 
     function resetSnake() {
@@ -1047,6 +1312,290 @@
       snakeAnimationFrame = requestAnimationFrame(animateSnake);
     }
 
+    function render2048() {
+      tileBoard.replaceChildren();
+      tiles2048.forEach((value, index) => {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.setAttribute("role", "gridcell");
+        tile.dataset.value = value;
+        tile.setAttribute("aria-label", value ? `Row ${Math.floor(index / 4) + 1}, column ${index % 4 + 1}, ${value}` : "Empty");
+        tile.textContent = value ? String(value) : "";
+        tileBoard.append(tile);
+      });
+      tileBoard.setAttribute("aria-label", `2048 game board. Score: ${score2048}.`);
+      tileScoreElement.textContent = `Score: ${score2048}`;
+    }
+
+    function addTile2048() {
+      const empty = [];
+      tiles2048.forEach((value, index) => {
+        if (value === 0) empty.push(index);
+      });
+      if (empty.length === 0) return;
+      const index = empty[Math.floor(Math.random() * empty.length)];
+      tiles2048[index] = Math.random() < 0.9 ? 2 : 4;
+    }
+
+    function reset2048() {
+      tiles2048 = Array(16).fill(0);
+      score2048 = 0;
+      game2048Over = false;
+      game2048Won = false;
+      tileStatus.dataset.state = "";
+      tileStatus.textContent = "Use the arrow keys or buttons to slide the tiles.";
+      addTile2048();
+      addTile2048();
+      render2048();
+    }
+
+    function has2048Moves() {
+      for (let row = 0; row < 4; row += 1) {
+        for (let col = 0; col < 4; col += 1) {
+          const index = row * 4 + col;
+          if (!tiles2048[index]) return true;
+          if (col < 3 && tiles2048[index] === tiles2048[index + 1]) return true;
+          if (row < 3 && tiles2048[index] === tiles2048[index + 4]) return true;
+        }
+      }
+      return false;
+    }
+
+    function move2048(direction) {
+      if (game2048Over) return;
+      const previous = tiles2048.slice();
+      const moved = Array(16).fill(0);
+      let gained = 0;
+
+      for (let line = 0; line < 4; line += 1) {
+        const indices = [];
+        for (let offset = 0; offset < 4; offset += 1) {
+          if (direction === "left") indices.push(line * 4 + offset);
+          else if (direction === "right") indices.push(line * 4 + (3 - offset));
+          else if (direction === "up") indices.push(offset * 4 + line);
+          else indices.push((3 - offset) * 4 + line);
+        }
+
+        const values = indices.map((index) => previous[index]).filter((value) => value > 0);
+        const merged = [];
+        for (let index = 0; index < values.length; index += 1) {
+          if (values[index] === values[index + 1]) {
+            const value = values[index] * 2;
+            merged.push(value);
+            gained += value;
+            index += 1;
+          } else {
+            merged.push(values[index]);
+          }
+        }
+        indices.forEach((boardIndex, offset) => {
+          moved[boardIndex] = merged[offset] || 0;
+        });
+      }
+
+      if (moved.every((value, index) => value === previous[index])) return;
+      tiles2048 = moved;
+      score2048 += gained;
+      if (!game2048Won && tiles2048.some((value) => value >= 2048)) {
+        game2048Won = true;
+        tileStatus.dataset.state = "win";
+        tileStatus.textContent = "You reached 2048! You win — keep playing or start a new game.";
+      }
+      addTile2048();
+      if (!has2048Moves()) {
+        game2048Over = true;
+        tileStatus.dataset.state = "loss";
+        tileStatus.textContent = `No more moves. Final score: ${score2048}. Start a new game to play again.`;
+      } else if (!game2048Won) {
+        tileStatus.dataset.state = "";
+        tileStatus.textContent = "Nice move. Keep combining matching tiles.";
+      }
+      render2048();
+    }
+
+    function shuffled(items) {
+      const result = items.slice();
+      for (let index = result.length - 1; index > 0; index -= 1) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [result[index], result[other]] = [result[other], result[index]];
+      }
+      return result;
+    }
+
+    function sudokuBox(row, col) {
+      return Math.floor(row / 3) * 3 + Math.floor(col / 3);
+    }
+
+    function countSudokuSolutions(cells, limit = 2) {
+      const values = cells.slice();
+      const rowMasks = Array(9).fill(0);
+      const colMasks = Array(9).fill(0);
+      const boxMasks = Array(9).fill(0);
+      const allDigits = 0x3fe;
+
+      for (let index = 0; index < values.length; index += 1) {
+        const value = values[index];
+        if (!value) continue;
+        const row = Math.floor(index / 9);
+        const col = index % 9;
+        const bit = 1 << value;
+        rowMasks[row] |= bit;
+        colMasks[col] |= bit;
+        boxMasks[sudokuBox(row, col)] |= bit;
+      }
+
+      function search() {
+        let bestIndex = -1;
+        let bestCandidates = 0;
+        let smallestCount = 10;
+
+        for (let index = 0; index < values.length; index += 1) {
+          if (values[index]) continue;
+          const row = Math.floor(index / 9);
+          const col = index % 9;
+          let candidates = allDigits & ~(rowMasks[row] | colMasks[col] | boxMasks[sudokuBox(row, col)]);
+          let count = 0;
+          for (let remaining = candidates; remaining; remaining &= remaining - 1) count += 1;
+          if (count === 0) return 0;
+          if (count < smallestCount) {
+            bestIndex = index;
+            bestCandidates = candidates;
+            smallestCount = count;
+            if (count === 1) break;
+          }
+        }
+
+        if (bestIndex < 0) return 1;
+        const row = Math.floor(bestIndex / 9);
+        const col = bestIndex % 9;
+        const box = sudokuBox(row, col);
+        let solutions = 0;
+
+        for (let remaining = bestCandidates; remaining; remaining &= remaining - 1) {
+          const bit = remaining & -remaining;
+          const value = Math.log2(bit);
+          values[bestIndex] = value;
+          rowMasks[row] |= bit;
+          colMasks[col] |= bit;
+          boxMasks[box] |= bit;
+          solutions += search();
+          values[bestIndex] = 0;
+          rowMasks[row] ^= bit;
+          colMasks[col] ^= bit;
+          boxMasks[box] ^= bit;
+          if (solutions >= limit) return solutions;
+        }
+        return solutions;
+      }
+
+      return search();
+    }
+
+    function generateSudokuSolution() {
+      const digitOrder = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const rowOrder = shuffled([0, 1, 2]).flatMap((band) => shuffled([0, 1, 2]).map((row) => band * 3 + row));
+      const colOrder = shuffled([0, 1, 2]).flatMap((stack) => shuffled([0, 1, 2]).map((col) => stack * 3 + col));
+      return rowOrder.map((row) => colOrder.map((col) => {
+        const pattern = (row * 3 + Math.floor(row / 3) + col) % 9;
+        return digitOrder[pattern];
+      }));
+    }
+
+    function makeSudokuPuzzle(difficulty) {
+      sudokuSolution = generateSudokuSolution();
+      sudokuPuzzle = sudokuSolution.flat();
+      const targetBlanks = { easy: 36, medium: 46, hard: 52 }[difficulty];
+      let blanks = 0;
+
+      for (const index of shuffled(Array.from({ length: 81 }, (_, cell) => cell))) {
+        if (blanks >= targetBlanks) break;
+        const original = sudokuPuzzle[index];
+        sudokuPuzzle[index] = 0;
+        if (countSudokuSolutions(sudokuPuzzle) === 1) blanks += 1;
+        else sudokuPuzzle[index] = original;
+      }
+      sudokuValues = sudokuPuzzle.slice();
+      sudokuGivens = sudokuPuzzle.map((value) => value !== 0);
+      sudokuSelection = sudokuPuzzle.findIndex((value) => value === 0);
+      sudokuComplete = false;
+    }
+
+    function createSudokuGame() {
+      makeSudokuPuzzle(sudokuDifficulty.value);
+      sudokuDifficultyLabel.textContent = sudokuDifficulty.options[sudokuDifficulty.selectedIndex].text;
+      sudokuStatus.dataset.state = "";
+      sudokuStatus.textContent = "Select a square and enter a number.";
+      renderSudoku();
+    }
+
+    function getSudokuConflicts() {
+      const conflicts = new Set();
+      for (let first = 0; first < sudokuValues.length; first += 1) {
+        if (!sudokuValues[first]) continue;
+        const firstRow = Math.floor(first / 9);
+        const firstCol = first % 9;
+        for (let second = first + 1; second < sudokuValues.length; second += 1) {
+          if (sudokuValues[first] !== sudokuValues[second]) continue;
+          const secondRow = Math.floor(second / 9);
+          const secondCol = second % 9;
+          if (firstRow === secondRow || firstCol === secondCol ||
+              sudokuBox(firstRow, firstCol) === sudokuBox(secondRow, secondCol)) {
+            conflicts.add(first);
+            conflicts.add(second);
+          }
+        }
+      }
+      return conflicts;
+    }
+
+    function renderSudoku() {
+      const conflicts = getSudokuConflicts();
+      const selectedValue = sudokuValues[sudokuSelection];
+      sudokuBoard.replaceChildren();
+      sudokuValues.forEach((value, index) => {
+        const row = Math.floor(index / 9);
+        const col = index % 9;
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "puzzle-cell";
+        cell.setAttribute("role", "gridcell");
+        cell.setAttribute("aria-pressed", String(index === sudokuSelection));
+        cell.setAttribute("aria-label", `Row ${row + 1}, column ${col + 1}${sudokuGivens[index] ? ", given" : ""}${value ? `, ${value}` : ", empty"}`);
+        if (sudokuGivens[index]) cell.classList.add("given");
+        if (index === sudokuSelection) cell.classList.add("selected");
+        else if (Math.floor(sudokuSelection / 9) === row || sudokuSelection % 9 === col ||
+            sudokuBox(Math.floor(sudokuSelection / 9), sudokuSelection % 9) === sudokuBox(row, col)) {
+          cell.classList.add("related");
+        }
+        if (selectedValue && value === selectedValue) cell.classList.add("same-number");
+        if (conflicts.has(index)) cell.classList.add("conflict");
+        cell.textContent = value ? String(value) : "";
+        cell.addEventListener("click", () => {
+          sudokuSelection = index;
+          renderSudoku();
+        });
+        sudokuBoard.append(cell);
+      });
+    }
+
+    function enterSudokuValue(value) {
+      if (sudokuComplete || sudokuGivens[sudokuSelection]) return;
+      sudokuValues[sudokuSelection] = value;
+      const conflicts = getSudokuConflicts();
+      if (sudokuValues.every((cell, index) => cell === sudokuSolution[Math.floor(index / 9)][index % 9])) {
+        sudokuComplete = true;
+        sudokuStatus.dataset.state = "win";
+        sudokuStatus.textContent = "Puzzle solved! Nicely done.";
+      } else if (conflicts.size > 0) {
+        sudokuStatus.dataset.state = "loss";
+        sudokuStatus.textContent = "Some numbers conflict in a row, column, or box.";
+      } else {
+        sudokuStatus.dataset.state = "";
+        sudokuStatus.textContent = "No conflicts so far. Keep going!";
+      }
+      renderSudoku();
+    }
+
     function showGameDialog(mode) {
       dialogMode = mode;
       welcomeDialog.dataset.state = mode;
@@ -1284,17 +1833,44 @@
     settingsForm.addEventListener("submit", requestNewGame);
     playMinesweeperButton.addEventListener("click", () => startSelectedGame("minesweeper"));
     playSnakeButton.addEventListener("click", () => startSelectedGame("snake"));
+    play2048Button.addEventListener("click", () => startSelectedGame("2048"));
+    playSudokuButton.addEventListener("click", () => startSelectedGame("sudoku"));
     showGamesButton.addEventListener("click", () => setExperience("games"));
     showBooksButton.addEventListener("click", () => setExperience("books"));
     backToMenuButton.addEventListener("click", showMainMenu);
     minesweeperPicker.addEventListener("click", () => switchGame("minesweeper"));
     snakePicker.addEventListener("click", () => switchGame("snake"));
+    game2048Picker.addEventListener("click", () => switchGame("2048"));
+    sudokuPicker.addEventListener("click", () => switchGame("sudoku"));
     snakeStartButton.addEventListener("click", startSnakeGame);
     document.querySelectorAll(".direction-pad button").forEach((button) => {
-      button.addEventListener("click", () => setSnakeDirection(button.dataset.direction));
+      button.addEventListener("click", () => {
+        if (button.dataset.direction) setSnakeDirection(button.dataset.direction);
+        const tileDirection = button.getAttribute("data-2048-direction");
+        if (tileDirection) move2048(tileDirection);
+      });
     });
+    document.querySelector("#restart-2048").addEventListener("click", reset2048);
+    document.querySelector("#new-sudoku").addEventListener("click", createSudokuGame);
+    document.querySelectorAll("[data-sudoku-value]").forEach((button) => {
+      button.addEventListener("click", () => enterSudokuValue(Number(button.dataset.sudokuValue)));
+    });
+    tileBoard.addEventListener("pointerdown", (event) => {
+      if (event.isPrimary) tilePointerStart = { x: event.clientX, y: event.clientY };
+    });
+    tileBoard.addEventListener("pointerup", (event) => {
+      if (!tilePointerStart || !event.isPrimary) return;
+      const deltaX = event.clientX - tilePointerStart.x;
+      const deltaY = event.clientY - tilePointerStart.y;
+      tilePointerStart = null;
+      if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 24) return;
+      move2048(Math.abs(deltaX) > Math.abs(deltaY)
+        ? (deltaX < 0 ? "left" : "right")
+        : (deltaY < 0 ? "up" : "down"));
+    });
+    tileBoard.addEventListener("pointercancel", () => { tilePointerStart = null; });
     window.addEventListener("keydown", (event) => {
-      if (activeGame !== "snake" || !snakeRunning || booksMode || showingMainMenu) return;
+      if (booksMode || showingMainMenu) return;
       const keyDirections = {
         ArrowUp: "up",
         ArrowDown: "down",
@@ -1305,10 +1881,39 @@
         a: "left",
         d: "right"
       };
-      const direction = keyDirections[event.key] || keyDirections[event.key.toLowerCase()];
-      if (direction) {
-        event.preventDefault();
-        setSnakeDirection(direction);
+
+      if (activeGame === "snake" && snakeRunning) {
+        const direction = keyDirections[event.key] || keyDirections[event.key.toLowerCase()];
+        if (direction) {
+          event.preventDefault();
+          setSnakeDirection(direction);
+        }
+      } else if (activeGame === "2048") {
+        const direction = keyDirections[event.key] || keyDirections[event.key.toLowerCase()];
+        if (direction) {
+          event.preventDefault();
+          move2048(direction);
+        }
+      } else if (activeGame === "sudoku" && event.target !== sudokuDifficulty) {
+        const selectedRow = Math.floor(sudokuSelection / 9);
+        const selectedCol = sudokuSelection % 9;
+        const navigation = {
+          ArrowUp: [Math.max(0, selectedRow - 1), selectedCol],
+          ArrowDown: [Math.min(8, selectedRow + 1), selectedCol],
+          ArrowLeft: [selectedRow, Math.max(0, selectedCol - 1)],
+          ArrowRight: [selectedRow, Math.min(8, selectedCol + 1)]
+        };
+        if (navigation[event.key]) {
+          event.preventDefault();
+          sudokuSelection = navigation[event.key][0] * 9 + navigation[event.key][1];
+          renderSudoku();
+        } else if (/^[1-9]$/.test(event.key)) {
+          event.preventDefault();
+          enterSudokuValue(Number(event.key));
+        } else if (event.key === "Backspace" || event.key === "Delete" || event.key === "0") {
+          event.preventDefault();
+          enterSudokuValue(0);
+        }
       }
     });
     flagModeButton.addEventListener("click", () => {
