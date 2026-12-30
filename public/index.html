@@ -482,12 +482,17 @@
     let suppressTouchClickUntil = 0;
     let activeGame = "minesweeper";
     const snakeGridSize = 20;
+    const snakeStepMs = 140;
     let snake = [];
     let snakeFood = null;
     let snakeDirection = { x: 1, y: 0 };
     let snakeNextDirection = { x: 1, y: 0 };
     let snakeScore = 0;
-    let snakeTimer = null;
+    let snakeAnimationFrame = null;
+    let snakeAnimationFrom = [];
+    let snakeAnimationStart = 0;
+    let snakeLastStep = 0;
+    let snakeRunning = false;
     let snakeHasStarted = false;
     let snakeGameOver = false;
 
@@ -576,9 +581,8 @@
     }
 
     function switchGame(game) {
-      if (activeGame === "snake" && game !== "snake" && snakeTimer !== null) {
-        clearInterval(snakeTimer);
-        snakeTimer = null;
+      if (activeGame === "snake" && game !== "snake" && snakeRunning) {
+        pauseSnakeGame();
         if (!snakeGameOver) {
           snakeStatus.textContent = "Game paused. Choose Snake and press Resume game to continue.";
           snakeStartButton.textContent = "Resume game";
@@ -600,6 +604,7 @@
 
     function resetSnake() {
       snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      snakeAnimationFrom = snake.map((segment) => ({ ...segment }));
       snakeDirection = { x: 1, y: 0 };
       snakeNextDirection = { x: 1, y: 0 };
       snakeScore = 0;
@@ -625,8 +630,31 @@
       return openCells[Math.floor(Math.random() * openCells.length)];
     }
 
-    function drawSnake() {
+    function getSnakeRenderPositions(progress) {
+      return snake.map((segment, index) => {
+        const from = snakeAnimationFrom[index] || segment;
+        const deltaX = segment.x - from.x;
+        const deltaY = segment.y - from.y;
+        const wrappedDeltaX = deltaX > snakeGridSize / 2
+          ? deltaX - snakeGridSize
+          : deltaX < -snakeGridSize / 2
+            ? deltaX + snakeGridSize
+            : deltaX;
+        const wrappedDeltaY = deltaY > snakeGridSize / 2
+          ? deltaY - snakeGridSize
+          : deltaY < -snakeGridSize / 2
+            ? deltaY + snakeGridSize
+            : deltaY;
+        return {
+          x: (from.x + wrappedDeltaX * progress + snakeGridSize) % snakeGridSize,
+          y: (from.y + wrappedDeltaY * progress + snakeGridSize) % snakeGridSize
+        };
+      });
+    }
+
+    function drawSnake(progress = 1) {
       const cellSize = snakeCanvas.width / snakeGridSize;
+      const renderSnake = getSnakeRenderPositions(progress);
       snakeContext.fillStyle = "#f3f7f0";
       snakeContext.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
       snakeContext.strokeStyle = "#e3ebdf";
@@ -674,29 +702,29 @@
         snakeContext.fill();
       }
 
-      if (snake.length > 1) {
+      if (renderSnake.length > 1) {
         snakeContext.strokeStyle = "#4d8a68";
         snakeContext.lineWidth = cellSize * 0.68;
         snakeContext.lineCap = "round";
         snakeContext.lineJoin = "round";
         snakeContext.beginPath();
-        let previous = snake[snake.length - 1];
+        let previous = renderSnake[renderSnake.length - 1];
         snakeContext.moveTo((previous.x + 0.5) * cellSize, (previous.y + 0.5) * cellSize);
-        for (let index = snake.length - 2; index >= 0; index -= 1) {
-          const segment = snake[index];
+        for (let index = renderSnake.length - 2; index >= 0; index -= 1) {
+          const segment = renderSnake[index];
           const fromX = (previous.x + 0.5) * cellSize;
           const fromY = (previous.y + 0.5) * cellSize;
           const toX = (segment.x + 0.5) * cellSize;
           const toY = (segment.y + 0.5) * cellSize;
 
-          if (Math.abs(segment.x - previous.x) > 1) {
-            const fromEdge = previous.x === 0 ? 0 : snakeCanvas.width;
+          if (Math.abs(segment.x - previous.x) > snakeGridSize / 2) {
+            const fromEdge = previous.x < snakeGridSize / 2 ? 0 : snakeCanvas.width;
             const toEdge = fromEdge === 0 ? snakeCanvas.width : 0;
             snakeContext.lineTo(fromEdge, fromY);
             snakeContext.moveTo(toEdge, toY);
             snakeContext.lineTo(toX, toY);
-          } else if (Math.abs(segment.y - previous.y) > 1) {
-            const fromEdge = previous.y === 0 ? 0 : snakeCanvas.height;
+          } else if (Math.abs(segment.y - previous.y) > snakeGridSize / 2) {
+            const fromEdge = previous.y < snakeGridSize / 2 ? 0 : snakeCanvas.height;
             const toEdge = fromEdge === 0 ? snakeCanvas.height : 0;
             snakeContext.lineTo(fromX, fromEdge);
             snakeContext.moveTo(toX, toEdge);
@@ -709,7 +737,7 @@
         snakeContext.stroke();
       }
 
-      const head = snake[0];
+      const head = renderSnake[0];
       const headX = (head.x + 0.5) * cellSize;
       const headY = (head.y + 0.5) * cellSize;
       snakeContext.fillStyle = "#245441";
@@ -753,17 +781,22 @@
     }
 
     function endSnakeGame(won) {
-      clearInterval(snakeTimer);
-      snakeTimer = null;
+      snakeRunning = false;
+      if (snakeAnimationFrame !== null) cancelAnimationFrame(snakeAnimationFrame);
+      snakeAnimationFrame = null;
+      snakeLastStep = 0;
+      snakeAnimationFrom = snake.map((segment) => ({ ...segment }));
       snakeGameOver = true;
       snakeStatus.textContent = won
         ? `You filled the board! You win with ${snakeScore} points.`
         : `Game over! Final score: ${snakeScore}. Press Play again for a new game.`;
       snakeStartButton.textContent = "Play again";
+      drawSnake();
     }
 
     function moveSnake() {
       snakeDirection = snakeNextDirection;
+      const previousSnake = snake.map((segment) => ({ ...segment }));
       const head = snake[0];
       const nextHead = {
         x: (head.x + snakeDirection.x + snakeGridSize) % snakeGridSize,
@@ -779,25 +812,54 @@
       }
 
       snake.unshift(nextHead);
+      snakeAnimationFrom = snake.map((segment, index) => ({
+        ...previousSnake[Math.min(index, previousSnake.length - 1)]
+      }));
       if (eating) {
         snakeScore += 10;
         snakeScoreElement.textContent = `Score: ${snakeScore}`;
         snakeFood = placeSnakeFood();
         if (!snakeFood) {
-          drawSnake();
           endSnakeGame(true);
           return;
         }
       } else {
         snake.pop();
+        snakeAnimationFrom.pop();
       }
-      drawSnake();
+    }
+
+    function animateSnake(timestamp) {
+      if (!snakeRunning) return;
+      if (timestamp - snakeLastStep >= snakeStepMs) {
+        snakeLastStep = timestamp;
+        moveSnake();
+        if (!snakeRunning) {
+          snakeAnimationFrame = null;
+          return;
+        }
+        snakeAnimationStart = timestamp;
+      }
+
+      const progress = Math.min(1, Math.max(0, (timestamp - snakeAnimationStart) / snakeStepMs));
+      drawSnake(progress);
+      snakeAnimationFrame = requestAnimationFrame(animateSnake);
+    }
+
+    function pauseSnakeGame() {
+      if (!snakeRunning) return;
+      const progress = Math.min(1, Math.max(0, (performance.now() - snakeAnimationStart) / snakeStepMs));
+      snakeAnimationFrom = getSnakeRenderPositions(progress);
+      snakeRunning = false;
+      if (snakeAnimationFrame !== null) cancelAnimationFrame(snakeAnimationFrame);
+      snakeAnimationFrame = null;
+      snakeLastStep = 0;
+      drawSnake(0);
     }
 
     function startSnakeGame() {
-      if (snakeTimer !== null) {
-        clearInterval(snakeTimer);
-        snakeTimer = null;
+      if (snakeRunning) {
+        pauseSnakeGame();
         snakeStatus.textContent = "Game paused. Press Resume game when you’re ready.";
         snakeStartButton.textContent = "Resume game";
         return;
@@ -806,7 +868,10 @@
       snakeHasStarted = true;
       snakeStatus.textContent = "Use the arrow keys or direction buttons to collect cherries.";
       snakeStartButton.textContent = "Pause game";
-      snakeTimer = setInterval(moveSnake, 140);
+      snakeRunning = true;
+      snakeLastStep = performance.now();
+      snakeAnimationStart = snakeLastStep;
+      snakeAnimationFrame = requestAnimationFrame(animateSnake);
     }
 
     function showGameDialog(mode) {
