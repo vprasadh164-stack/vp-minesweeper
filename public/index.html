@@ -393,7 +393,7 @@
           <aside class="side-panel">
             <section class="panel settings" aria-labelledby="snake-controls-title">
               <h2 id="snake-controls-title">Controls</h2>
-              <p>Guide the snake to the apples. Each apple makes the snake longer. Don’t hit a wall or run into yourself.</p>
+              <p>Guide the snake to the cherries. Each cherry makes it longer. The board wraps at the edges, but don’t run into yourself.</p>
               <button class="primary" id="snake-start" type="button">Start game</button>
               <div class="direction-pad" aria-label="Snake direction controls">
                 <button type="button" data-direction="up" aria-label="Move up">↑</button>
@@ -404,7 +404,7 @@
             </section>
             <section class="panel settings" aria-labelledby="snake-help-title">
               <h2 id="snake-help-title">How to play</h2>
-              <p>Use the arrow keys or W, A, S, D. On a phone or tablet, tap the direction buttons. Eat apples to score and grow.</p>
+              <p>Use the arrow keys or W, A, S, D. On a phone or tablet, tap the direction buttons. Collect cherries to score and grow.</p>
             </section>
           </aside>
         </div>
@@ -455,7 +455,7 @@
     const pageTitle = document.querySelector("header h1");
     const pageIntro = document.querySelector("header .intro");
     const minesweeperIntro = pageIntro.textContent;
-    const snakeIntro = "A classic arcade challenge. Guide your snake, collect apples, and see how long you can grow.";
+    const snakeIntro = "A classic arcade challenge. Guide your snake, collect cherries, and see how long you can grow.";
 
     const encouragements = [
       "Every new board is a fresh beginning.",
@@ -642,30 +642,100 @@
       }
 
       if (snakeFood) {
-        snakeContext.fillStyle = "#c9563b";
+        const centerX = (snakeFood.x + 0.5) * cellSize;
+        const centerY = (snakeFood.y + 0.5) * cellSize;
+        snakeContext.strokeStyle = "#65513b";
+        snakeContext.lineWidth = Math.max(1.5, cellSize * 0.07);
+        snakeContext.lineCap = "round";
+        snakeContext.beginPath();
+        snakeContext.moveTo(centerX - cellSize * 0.17, centerY + cellSize * 0.12);
+        snakeContext.quadraticCurveTo(centerX - cellSize * 0.2, centerY - cellSize * 0.1, centerX, centerY - cellSize * 0.3);
+        snakeContext.moveTo(centerX + cellSize * 0.17, centerY + cellSize * 0.12);
+        snakeContext.quadraticCurveTo(centerX + cellSize * 0.2, centerY - cellSize * 0.1, centerX, centerY - cellSize * 0.3);
+        snakeContext.stroke();
+
+        snakeContext.save();
+        snakeContext.translate(centerX - cellSize * 0.06, centerY - cellSize * 0.27);
+        snakeContext.rotate(-0.45);
+        snakeContext.fillStyle = "#4d8a55";
+        snakeContext.beginPath();
+        snakeContext.ellipse(0, 0, cellSize * 0.16, cellSize * 0.07, 0, 0, Math.PI * 2);
+        snakeContext.fill();
+        snakeContext.restore();
+
+        snakeContext.fillStyle = "#c43d4d";
+        snakeContext.beginPath();
+        snakeContext.arc(centerX - cellSize * 0.17, centerY + cellSize * 0.13, cellSize * 0.24, 0, Math.PI * 2);
+        snakeContext.arc(centerX + cellSize * 0.17, centerY + cellSize * 0.13, cellSize * 0.24, 0, Math.PI * 2);
+        snakeContext.fill();
+        snakeContext.fillStyle = "#f7a3a5";
+        snakeContext.beginPath();
+        snakeContext.arc(centerX - cellSize * 0.25, centerY + cellSize * 0.06, cellSize * 0.06, 0, Math.PI * 2);
+        snakeContext.fill();
+      }
+
+      if (snake.length > 1) {
+        snakeContext.strokeStyle = "#4d8a68";
+        snakeContext.lineWidth = cellSize * 0.68;
+        snakeContext.lineCap = "round";
+        snakeContext.lineJoin = "round";
+        snakeContext.beginPath();
+        let previous = snake[snake.length - 1];
+        snakeContext.moveTo((previous.x + 0.5) * cellSize, (previous.y + 0.5) * cellSize);
+        for (let index = snake.length - 2; index >= 0; index -= 1) {
+          const segment = snake[index];
+          const fromX = (previous.x + 0.5) * cellSize;
+          const fromY = (previous.y + 0.5) * cellSize;
+          const toX = (segment.x + 0.5) * cellSize;
+          const toY = (segment.y + 0.5) * cellSize;
+
+          if (Math.abs(segment.x - previous.x) > 1) {
+            const fromEdge = previous.x === 0 ? 0 : snakeCanvas.width;
+            const toEdge = fromEdge === 0 ? snakeCanvas.width : 0;
+            snakeContext.lineTo(fromEdge, fromY);
+            snakeContext.moveTo(toEdge, toY);
+            snakeContext.lineTo(toX, toY);
+          } else if (Math.abs(segment.y - previous.y) > 1) {
+            const fromEdge = previous.y === 0 ? 0 : snakeCanvas.height;
+            const toEdge = fromEdge === 0 ? snakeCanvas.height : 0;
+            snakeContext.lineTo(fromX, fromEdge);
+            snakeContext.moveTo(toX, toEdge);
+            snakeContext.lineTo(toX, toY);
+          } else {
+            snakeContext.lineTo(toX, toY);
+          }
+          previous = segment;
+        }
+        snakeContext.stroke();
+      }
+
+      const head = snake[0];
+      const headX = (head.x + 0.5) * cellSize;
+      const headY = (head.y + 0.5) * cellSize;
+      snakeContext.fillStyle = "#245441";
+      snakeContext.beginPath();
+      snakeContext.arc(headX, headY, cellSize * 0.4, 0, Math.PI * 2);
+      snakeContext.fill();
+
+      const side = { x: -snakeDirection.y, y: snakeDirection.x };
+      for (const sideSign of [-1, 1]) {
+        const eyeX = headX + snakeDirection.x * cellSize * 0.08 + side.x * cellSize * 0.18 * sideSign;
+        const eyeY = headY + snakeDirection.y * cellSize * 0.08 + side.y * cellSize * 0.18 * sideSign;
+        snakeContext.fillStyle = "#fff";
+        snakeContext.beginPath();
+        snakeContext.arc(eyeX, eyeY, cellSize * 0.12, 0, Math.PI * 2);
+        snakeContext.fill();
+        snakeContext.fillStyle = "#24332f";
         snakeContext.beginPath();
         snakeContext.arc(
-          (snakeFood.x + 0.5) * cellSize,
-          (snakeFood.y + 0.5) * cellSize,
-          cellSize * 0.34,
+          eyeX + snakeDirection.x * cellSize * 0.035,
+          eyeY + snakeDirection.y * cellSize * 0.035,
+          cellSize * 0.055,
           0,
           Math.PI * 2
         );
         snakeContext.fill();
       }
-
-      snake.forEach((segment, index) => {
-        snakeContext.fillStyle = index === 0 ? "#245441" : "#4d8a68";
-        snakeContext.beginPath();
-        snakeContext.roundRect(
-          segment.x * cellSize + 1,
-          segment.y * cellSize + 1,
-          cellSize - 2,
-          cellSize - 2,
-          cellSize * 0.25
-        );
-        snakeContext.fill();
-      });
 
       snakeCanvas.setAttribute("aria-label", `Snake game board. Score: ${snakeScore}. Snake length: ${snake.length}.`);
     }
@@ -695,13 +765,15 @@
     function moveSnake() {
       snakeDirection = snakeNextDirection;
       const head = snake[0];
-      const nextHead = { x: head.x + snakeDirection.x, y: head.y + snakeDirection.y };
+      const nextHead = {
+        x: (head.x + snakeDirection.x + snakeGridSize) % snakeGridSize,
+        y: (head.y + snakeDirection.y + snakeGridSize) % snakeGridSize
+      };
       const eating = snakeFood && nextHead.x === snakeFood.x && nextHead.y === snakeFood.y;
       const bodyToCheck = eating ? snake : snake.slice(0, -1);
       const hitsBody = bodyToCheck.some((segment) => segment.x === nextHead.x && segment.y === nextHead.y);
 
-      if (nextHead.x < 0 || nextHead.x >= snakeGridSize ||
-          nextHead.y < 0 || nextHead.y >= snakeGridSize || hitsBody) {
+      if (hitsBody) {
         endSnakeGame(false);
         return;
       }
@@ -732,7 +804,7 @@
       }
       if (snakeGameOver || !snakeHasStarted) resetSnake();
       snakeHasStarted = true;
-      snakeStatus.textContent = "Use the arrow keys or direction buttons to collect apples.";
+      snakeStatus.textContent = "Use the arrow keys or direction buttons to collect cherries.";
       snakeStartButton.textContent = "Pause game";
       snakeTimer = setInterval(moveSnake, 140);
     }
