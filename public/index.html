@@ -75,6 +75,7 @@
     .dialog-symbol { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; background: #e8f0e6; font-size: 1.8rem; }
     .welcome-dialog[data-state="win"] .dialog-symbol { background: #fff1cd; }
     .welcome-dialog[data-state="loss"] .dialog-symbol { background: #e6edf3; }
+    .welcome-dialog[data-state="snake-loss"] .dialog-symbol { background: #fae7e7; }
     .dialog-quote { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid #dce5db; color: #52675e; font-family: Georgia, "Times New Roman", serif; font-style: italic; line-height: 1.6; }
     .game-content:not([hidden]) { animation: arrive .3s ease-out both; }
 
@@ -90,6 +91,13 @@
     .header-top .eyebrow { margin: 0; }
     .motion-toggle { flex-shrink: 0; padding: 7px 11px; border: 1px solid #bccdc0; border-radius: 999px; background: #f7faf5; color: #365348; font-size: .75rem; cursor: pointer; }
     .motion-toggle:hover { background: #e9f1e6; }
+
+    .experience-switch { position: relative; display: grid; width: 184px; flex: 0 0 184px; grid-template-columns: 1fr 1fr; gap: 2px; padding: 4px; border: 1px solid #d5e0d5; border-radius: 999px; background: #edf2eb; }
+    .experience-switch button { position: relative; z-index: 1; min-height: 32px; border: 0; border-radius: 999px; background: transparent; color: #52665a; font-size: .8rem; font-weight: 750; cursor: pointer; }
+    .experience-switch button[aria-pressed="true"] { color: #fff; }
+    .experience-switch button:focus-visible, .game-card:focus-visible { outline: 3px solid #8bbda0; outline-offset: 3px; }
+    .experience-thumb { position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 5px); border-radius: 999px; background: var(--green); transition: transform .2s ease; }
+    .experience-switch[data-mode="books"] .experience-thumb { transform: translateX(100%); }
 
     .eyebrow {
       margin: 0 0 8px;
@@ -233,6 +241,25 @@
     .game-picker button { flex: 1; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 9px; background: transparent; color: #53665b; font-weight: 750; cursor: pointer; }
     .game-picker button[aria-pressed="true"] { background: var(--green); color: #fff; }
     .game-picker button:focus-visible, .direction-pad button:focus-visible { outline: 3px solid #8bbda0; outline-offset: 2px; }
+    .game-picker .main-menu-button { flex: 0 0 auto; border: 1px solid #d8e1d7; background: #fff; }
+
+    .home-menu { width: min(820px, 100%); margin: 0 auto; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: rgba(250, 253, 249, .9); box-shadow: 0 12px 34px rgba(34, 55, 45, .06); backdrop-filter: blur(14px); }
+    .home-menu > .eyebrow { margin-bottom: 8px; }
+    .home-menu h2, .books-coming h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.8rem, 4vw, 2.45rem); font-weight: 600; letter-spacing: -.03em; }
+    .home-menu > p:not(.eyebrow), .books-coming p:not(.eyebrow) { margin: 10px 0 22px; color: var(--muted); line-height: 1.55; }
+    .game-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .game-card { display: grid; grid-template-columns: minmax(115px, .8fr) minmax(0, 1fr); align-items: center; gap: 18px; min-width: 0; padding: 17px; border: 1px solid #dce5db; border-radius: 15px; background: rgba(255, 255, 255, .92); color: #24332f; text-align: left; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+    .game-card:hover { transform: translateY(-2px); border-color: #b7cdb8; box-shadow: 0 10px 24px rgba(34, 55, 45, .08); }
+    .game-card-art { display: grid; min-height: 120px; place-items: center; overflow: hidden; border-radius: 12px; background: #edf3eb; }
+    .game-card-art svg { display: block; width: min(100%, 150px); height: auto; }
+    .game-card-copy { display: grid; gap: 7px; }
+    .game-card-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; font-weight: 700; }
+    .game-card-description { color: var(--muted); font-size: .85rem; line-height: 1.45; }
+    .game-card-cta { margin-top: 5px; color: var(--green-dark); font-size: .82rem; font-weight: 800; }
+    .books-coming { width: min(680px, 100%); margin: 0 auto; padding: 34px 28px; border: 1px solid var(--line); border-radius: 20px; background: rgba(250, 253, 249, .92); text-align: center; box-shadow: 0 12px 34px rgba(34, 55, 45, .06); backdrop-filter: blur(14px); }
+    .books-mark { display: grid; width: 76px; height: 76px; place-items: center; margin: 0 auto 18px; border-radius: 22px; background: #e9f0e5; color: var(--green-dark); font-size: 2.25rem; }
+    .books-coming .eyebrow { margin-bottom: 8px; }
+    .books-coming p:not(.eyebrow) { margin-bottom: 0; }
 
     .snake-board-wrap { width: min(100%, 400px); margin: 0 auto; overflow: hidden; border: 1px solid #dce5db; border-radius: 13px; background: #edf2eb; }
     .snake-board { display: block; width: 100%; height: auto; aspect-ratio: 1; touch-action: none; }
@@ -280,6 +307,10 @@
     @media (max-width: 720px) {
       body { padding: 28px 14px 40px; }
       .game-layout { grid-template-columns: 1fr; }
+      .game-cards { grid-template-columns: 1fr; }
+      .home-menu { padding: 22px; }
+      .game-card { grid-template-columns: 120px minmax(0, 1fr); gap: 13px; padding: 13px; }
+      .game-card-art { min-height: 108px; }
       .help-panel ul { grid-template-columns: 1fr; gap: 12px; }
       .board-panel { padding: 17px 13px; }
       .settings, .help-panel { padding: 16px; }
@@ -288,11 +319,18 @@
 
     @media (max-width: 480px) {
       .board { --cell-size: 32px; }
-      .header-top { flex-wrap: wrap; }
+      .header-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+      .header-top .eyebrow { grid-column: 1; grid-row: 1; min-width: 0; }
+      .motion-toggle { grid-column: 2; grid-row: 1; }
+      .experience-switch { grid-column: 1 / -1; grid-row: 2; width: 100%; flex-basis: auto; }
+      .home-menu { padding: 20px 16px; }
+      .game-card { grid-template-columns: 112px minmax(0, 1fr); }
+      .game-picker .main-menu-button { flex: 0 0 auto; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .welcome-dialog[open], .game-content:not([hidden]) { animation: none; }
+      .game-card, .experience-thumb { transition: none; }
       .cell { transition: none; }
       .scenery:not(.motion-enabled) .road-photo, .scenery:not(.motion-enabled) .fog { animation: none; }
     }
@@ -308,28 +346,92 @@
   <dialog class="welcome-dialog" id="welcome-dialog" aria-labelledby="welcome-title" aria-describedby="welcome-message">
     <span class="dialog-symbol" id="dialog-symbol" aria-hidden="true">🌿</span>
     <p class="eyebrow" id="dialog-eyebrow">A little luck, a little logic</p>
-    <h2 id="welcome-title">Hello, Minesweeper!</h2>
-    <p id="welcome-message">Welcome to the game. Take your time, trust the numbers, and have fun. Hope you win!</p>
+    <h2 id="welcome-title">Better luck next time</h2>
+    <p id="welcome-message">Give it another try or head back to the main menu.</p>
     <blockquote class="dialog-quote" id="dialog-quote" hidden></blockquote>
-    <button class="primary" id="welcome-start" type="button" autofocus>Let’s play</button>
-    <button class="secondary" id="welcome-snake" type="button">Play Snake instead</button>
+    <button class="primary" id="welcome-start" type="button">Start new game</button>
     <button class="secondary" id="dialog-view-board" type="button" hidden>View board</button>
+    <button class="secondary" id="dialog-main-menu" type="button" hidden>Main menu</button>
   </dialog>
 
   <main class="page">
     <header>
       <div class="header-top">
-        <p class="eyebrow">A quiet moment. A little challenge.</p>
+        <p class="eyebrow">A little arcade for a quiet moment</p>
+        <div class="experience-switch" id="experience-switch" role="group" aria-label="Choose Games or Books" data-mode="games">
+          <span class="experience-thumb" aria-hidden="true"></span>
+          <button id="show-games" type="button" aria-pressed="true">Games</button>
+          <button id="show-books" type="button" aria-pressed="false">Books</button>
+        </div>
         <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Pause background</button>
       </div>
-      <h1>Minesweeper</h1>
-      <p class="intro">Find every safe square without hitting a mine. Pick a board size, then uncover a cell to begin.</p>
+      <h1>VP Mini Arcade</h1>
+      <p class="intro">Choose a game to play, or explore the reading nook coming soon.</p>
     </header>
+
+    <section class="home-menu" id="game-menu" aria-labelledby="menu-title">
+      <p class="eyebrow">Welcome to the arcade</p>
+      <h2 id="menu-title" tabindex="-1">Hello, player!</h2>
+      <p>What would you like to play today?</p>
+      <div class="game-cards">
+        <button class="game-card" id="play-minesweeper" type="button">
+          <span class="game-card-art" aria-hidden="true">
+            <svg viewBox="0 0 160 120" role="presentation">
+              <rect x="23" y="12" width="114" height="96" rx="13" fill="#dbe7d8"/>
+              <rect x="31" y="20" width="98" height="80" rx="8" fill="#edf2eb"/>
+              <g fill="#fff" stroke="#bfd0bd" stroke-width="2">
+                <rect x="38" y="27" width="19" height="19" rx="4"/><rect x="61" y="27" width="19" height="19" rx="4"/>
+                <rect x="84" y="27" width="19" height="19" rx="4"/><rect x="107" y="27" width="15" height="19" rx="4"/>
+                <rect x="38" y="50" width="19" height="19" rx="4"/><rect x="61" y="50" width="19" height="19" rx="4"/>
+                <rect x="84" y="50" width="19" height="19" rx="4"/><rect x="107" y="50" width="15" height="19" rx="4"/>
+                <rect x="38" y="73" width="19" height="19" rx="4"/><rect x="61" y="73" width="19" height="19" rx="4"/>
+                <rect x="84" y="73" width="19" height="19" rx="4"/><rect x="107" y="73" width="15" height="19" rx="4"/>
+              </g>
+              <rect x="61" y="50" width="19" height="19" rx="4" fill="#c6dce8" stroke="#8aafc3" stroke-width="2"/>
+              <text x="70.5" y="65" fill="#2869b1" font-size="15" font-weight="800" text-anchor="middle">2</text>
+              <path d="M108 34v9m-4.5-4.5h9m-7.5-3 6 6m0-6-6 6" stroke="#bd5941" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="game-card-copy">
+            <span class="game-card-title">Minesweeper</span>
+            <span class="game-card-description">Uncover safe squares, read the clues, and avoid the mines.</span>
+            <span class="game-card-cta">Play Minesweeper →</span>
+          </span>
+        </button>
+        <button class="game-card" id="play-snake" type="button">
+          <span class="game-card-art" aria-hidden="true">
+            <svg viewBox="0 0 160 120" role="presentation">
+              <rect x="20" y="13" width="120" height="94" rx="12" fill="#f3f7f0"/>
+              <path d="M42 34v66m20-66v66m20-66v66m20-66v66m20-66v66M25 40h110m-110 20h110m-110 20h110" stroke="#e1e9dd" stroke-width="2"/>
+              <path d="M47 75h25c18 0 17-28 35-28h18" fill="none" stroke="#4d8a68" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"/>
+              <circle cx="125" cy="47" r="10" fill="#245441"/>
+              <circle cx="129" cy="44" r="2" fill="#fff"/><circle cx="129" cy="50" r="2" fill="#fff"/>
+              <path d="M50 38c2 6 6 9 10 12" fill="none" stroke="#65513b" stroke-linecap="round" stroke-width="2"/>
+              <path d="M57 49c-2-5 0-9 5-11 3 4 2 8-5 11" fill="#4d8a55"/>
+              <circle cx="49" cy="57" r="7" fill="#c43d4d"/><circle cx="60" cy="57" r="7" fill="#c43d4d"/>
+            </svg>
+          </span>
+          <span class="game-card-copy">
+            <span class="game-card-title">Snake</span>
+            <span class="game-card-description">Guide the snake, collect cherries, and see how long you can grow.</span>
+            <span class="game-card-cta">Play Snake →</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <section class="books-coming" id="books-coming" aria-labelledby="books-title" aria-live="polite" hidden>
+      <span class="books-mark" aria-hidden="true">▤</span>
+      <p class="eyebrow">A little reading nook</p>
+      <h2 id="books-title">Coming soon!</h2>
+      <p>Thank you for showing interest. Books will be available here soon.</p>
+    </section>
 
     <div class="game-content" id="game-content" hidden>
       <nav class="game-picker" aria-label="Choose a game">
         <button id="pick-minesweeper" type="button" aria-pressed="true">Minesweeper</button>
         <button id="pick-snake" type="button" aria-pressed="false">Snake</button>
+        <button class="main-menu-button" id="back-to-menu" type="button">Main menu</button>
       </nav>
 
       <div id="minesweeper-game">
@@ -431,14 +533,22 @@
     const flagModeButton = document.querySelector("#flag-mode");
     const welcomeDialog = document.querySelector("#welcome-dialog");
     const welcomeStartButton = document.querySelector("#welcome-start");
-    const welcomeSnakeButton = document.querySelector("#welcome-snake");
     const dialogEyebrow = document.querySelector("#dialog-eyebrow");
     const dialogSymbol = document.querySelector("#dialog-symbol");
     const dialogQuote = document.querySelector("#dialog-quote");
     const viewBoardButton = document.querySelector("#dialog-view-board");
+    const dialogMainMenuButton = document.querySelector("#dialog-main-menu");
     const welcomeTitle = document.querySelector("#welcome-title");
     const welcomeMessage = document.querySelector("#welcome-message");
     const gameContent = document.querySelector("#game-content");
+    const gameMenu = document.querySelector("#game-menu");
+    const booksComing = document.querySelector("#books-coming");
+    const experienceSwitch = document.querySelector("#experience-switch");
+    const showGamesButton = document.querySelector("#show-games");
+    const showBooksButton = document.querySelector("#show-books");
+    const playMinesweeperButton = document.querySelector("#play-minesweeper");
+    const playSnakeButton = document.querySelector("#play-snake");
+    const backToMenuButton = document.querySelector("#back-to-menu");
     const newGameButton = document.querySelector("#new-game");
     const scenery = document.querySelector("#scenery");
     const motionToggle = document.querySelector("#motion-toggle");
@@ -454,8 +564,10 @@
     const snakeStartButton = document.querySelector("#snake-start");
     const pageTitle = document.querySelector("header h1");
     const pageIntro = document.querySelector("header .intro");
-    const minesweeperIntro = pageIntro.textContent;
+    const arcadeIntro = "Choose a game to play, or explore the reading nook coming soon.";
+    const minesweeperIntro = "Find every safe square without hitting a mine. Pick a board size, then uncover a cell to begin.";
     const snakeIntro = "A classic arcade challenge. Guide your snake, collect cherries, and see how long you can grow.";
+    const booksIntro = "A new reading nook is on its way.";
 
     const encouragements = [
       "Every new board is a fresh beginning.",
@@ -475,18 +587,20 @@
     let gameOver = false;
     let explodedCell = null;
     let flagMode = false;
-    let dialogMode = "welcome";
+    let dialogMode = null;
     let pendingBoardSize = null;
     let backgroundPaused = motionPreference.matches;
     let touchGesture = null;
     let suppressTouchClickUntil = 0;
     let activeGame = "minesweeper";
+    let showingMainMenu = true;
+    let booksMode = false;
     const snakeGridSize = 20;
-    const snakeStepMs = 140;
+    const snakeStepMs = 100;
     let snake = [];
     let snakeFood = null;
     let snakeDirection = { x: 1, y: 0 };
-    let snakeNextDirection = { x: 1, y: 0 };
+    let snakeDirectionQueue = [];
     let snakeScore = 0;
     let snakeAnimationFrame = null;
     let snakeAnimationFrom = [];
@@ -580,6 +694,64 @@
       motionToggle.textContent = paused ? "Play background" : "Pause background";
     }
 
+    function updatePageView() {
+      experienceSwitch.dataset.mode = booksMode ? "books" : "games";
+      showGamesButton.setAttribute("aria-pressed", String(!booksMode));
+      showBooksButton.setAttribute("aria-pressed", String(booksMode));
+      gameMenu.hidden = booksMode || !showingMainMenu;
+      gameContent.hidden = booksMode || showingMainMenu;
+      booksComing.hidden = !booksMode;
+
+      if (booksMode) {
+        pageTitle.textContent = "Books";
+        pageIntro.textContent = booksIntro;
+        document.title = "VP Mini Arcade — Books";
+      } else if (showingMainMenu) {
+        pageTitle.textContent = "VP Mini Arcade";
+        pageIntro.textContent = arcadeIntro;
+        document.title = "VP Mini Arcade — Games";
+      } else {
+        pageTitle.textContent = activeGame === "snake" ? "Snake" : "Minesweeper";
+        pageIntro.textContent = activeGame === "snake" ? snakeIntro : minesweeperIntro;
+        document.title = activeGame === "snake" ? "VP Mini Arcade — Snake" : "VP Mini Arcade — Minesweeper";
+      }
+    }
+
+    function showMainMenu() {
+      if (activeGame === "snake" && snakeRunning) {
+        pauseSnakeGame();
+        snakeStatus.textContent = "Game paused. Start Snake again to continue.";
+        snakeStartButton.textContent = "Resume game";
+      }
+      booksMode = false;
+      showingMainMenu = true;
+      updatePageView();
+      document.querySelector("#menu-title").focus({ preventScroll: true });
+    }
+
+    function setExperience(mode) {
+      const showBooks = mode === "books";
+      if (showBooks && activeGame === "snake" && snakeRunning) {
+        pauseSnakeGame();
+        snakeStatus.textContent = "Game paused. Switch back to Games and press Resume game to continue.";
+        snakeStartButton.textContent = "Resume game";
+      }
+      booksMode = showBooks;
+      updatePageView();
+    }
+
+    function startSelectedGame(game) {
+      if (activeGame === "snake" && snakeRunning) pauseSnakeGame();
+      booksMode = false;
+      showingMainMenu = false;
+      if (game === "snake") resetSnake();
+      else startNewGame(rows, cols);
+      switchGame(game);
+      updatePageView();
+      if (game === "snake") snakeStartButton.focus({ preventScroll: true });
+      else boardElement.querySelector("button").focus({ preventScroll: true });
+    }
+
     function switchGame(game) {
       if (activeGame === "snake" && game !== "snake" && snakeRunning) {
         pauseSnakeGame();
@@ -595,9 +767,7 @@
       snakeGame.hidden = !isSnake;
       minesweeperPicker.setAttribute("aria-pressed", String(!isSnake));
       snakePicker.setAttribute("aria-pressed", String(isSnake));
-      pageTitle.textContent = isSnake ? "Snake" : "Minesweeper";
-      pageIntro.textContent = isSnake ? snakeIntro : minesweeperIntro;
-      document.title = isSnake ? "VP Mini Arcade — Snake" : "VP Mini Arcade — Minesweeper";
+      updatePageView();
 
       if (isSnake) drawSnake();
     }
@@ -606,7 +776,7 @@
       snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
       snakeAnimationFrom = snake.map((segment) => ({ ...segment }));
       snakeDirection = { x: 1, y: 0 };
-      snakeNextDirection = { x: 1, y: 0 };
+      snakeDirectionQueue = [];
       snakeScore = 0;
       snakeHasStarted = false;
       snakeGameOver = false;
@@ -776,8 +946,10 @@
         right: { x: 1, y: 0 }
       };
       const next = directions[direction];
-      if (!next || (next.x === -snakeDirection.x && next.y === -snakeDirection.y)) return;
-      snakeNextDirection = next;
+      const lastQueued = snakeDirectionQueue[snakeDirectionQueue.length - 1] || snakeDirection;
+      if (!next || (next.x === -lastQueued.x && next.y === -lastQueued.y) ||
+          (next.x === lastQueued.x && next.y === lastQueued.y) || snakeDirectionQueue.length >= 2) return;
+      snakeDirectionQueue.push(next);
     }
 
     function endSnakeGame(won) {
@@ -789,13 +961,14 @@
       snakeGameOver = true;
       snakeStatus.textContent = won
         ? `You filled the board! You win with ${snakeScore} points.`
-        : `Game over! Final score: ${snakeScore}. Press Play again for a new game.`;
-      snakeStartButton.textContent = "Play again";
+        : `Oops, you ran into yourself. Your score was ${snakeScore}.`;
+      snakeStartButton.textContent = "Start new game";
       drawSnake();
+      showGameDialog(won ? "snake-win" : "snake-loss");
     }
 
     function moveSnake() {
-      snakeDirection = snakeNextDirection;
+      snakeDirection = snakeDirectionQueue.shift() || snakeDirection;
       const previousSnake = snake.map((segment) => ({ ...segment }));
       const head = snake[0];
       const nextHead = {
@@ -878,10 +1051,12 @@
       dialogMode = mode;
       welcomeDialog.dataset.state = mode;
       welcomeDialog.returnValue = "";
-      const isResult = mode === "win" || mode === "loss";
-      viewBoardButton.hidden = !isResult;
+      const isMinesweeperResult = mode === "win" || mode === "loss";
+      const isSnakeResult = mode === "snake-win" || mode === "snake-loss";
+      const isResult = isMinesweeperResult || isSnakeResult;
+      viewBoardButton.hidden = !isMinesweeperResult;
+      dialogMainMenuButton.hidden = !isResult;
       dialogQuote.hidden = !isResult;
-      welcomeSnakeButton.hidden = mode !== "welcome";
       welcomeStartButton.textContent = isResult ? "Start new game" : "Let’s play";
 
       if (mode === "win") {
@@ -896,16 +1071,23 @@
         welcomeTitle.textContent = "Better luck next time";
         welcomeMessage.textContent = "Sorry, that was a mine. Take a little breath and give a fresh board a try.";
         dialogQuote.textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+      } else if (mode === "snake-loss") {
+        dialogEyebrow.textContent = "There’s always another round";
+        dialogSymbol.textContent = "🐍";
+        welcomeTitle.textContent = "Better luck next time";
+        welcomeMessage.textContent = "Your snake ran into itself, but every round is a fresh start. Want to try again?";
+        dialogQuote.textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+      } else if (mode === "snake-win") {
+        dialogEyebrow.textContent = "Every cherry, collected";
+        dialogSymbol.textContent = "🏆";
+        welcomeTitle.textContent = "You win!";
+        welcomeMessage.textContent = `You filled the board and scored ${snakeScore} points. What a run!`;
+        dialogQuote.textContent = "One thoughtful move at a time can lead to something wonderful.";
       } else if (mode === "ready") {
         dialogEyebrow.textContent = "A fresh board, a fresh chance";
         dialogSymbol.textContent = "✨";
         welcomeTitle.textContent = "Let’s go!";
         welcomeMessage.textContent = "Take your time and trust the numbers. Your first reveal is always safe. You’ve got this!";
-      } else {
-        dialogEyebrow.textContent = "A little luck, a little logic";
-        dialogSymbol.textContent = "🌿";
-        welcomeTitle.textContent = "Hello, Minesweeper!";
-        welcomeMessage.textContent = "Welcome to the game. Take your time, trust the numbers, and have fun. Hope you win!";
       }
       welcomeDialog.showModal();
     }
@@ -1100,6 +1282,11 @@
     }
 
     settingsForm.addEventListener("submit", requestNewGame);
+    playMinesweeperButton.addEventListener("click", () => startSelectedGame("minesweeper"));
+    playSnakeButton.addEventListener("click", () => startSelectedGame("snake"));
+    showGamesButton.addEventListener("click", () => setExperience("games"));
+    showBooksButton.addEventListener("click", () => setExperience("books"));
+    backToMenuButton.addEventListener("click", showMainMenu);
     minesweeperPicker.addEventListener("click", () => switchGame("minesweeper"));
     snakePicker.addEventListener("click", () => switchGame("snake"));
     snakeStartButton.addEventListener("click", startSnakeGame);
@@ -1107,7 +1294,7 @@
       button.addEventListener("click", () => setSnakeDirection(button.dataset.direction));
     });
     window.addEventListener("keydown", (event) => {
-      if (activeGame !== "snake") return;
+      if (activeGame !== "snake" || !snakeRunning || booksMode || showingMainMenu) return;
       const keyDirections = {
         ArrowUp: "up",
         ArrowDown: "down",
@@ -1131,30 +1318,38 @@
     });
 
     welcomeStartButton.addEventListener("click", () => {
-      const isResult = dialogMode === "win" || dialogMode === "loss";
+      const isResult = ["win", "loss", "snake-win", "snake-loss"].includes(dialogMode);
       welcomeDialog.close(isResult ? "restart" : "play");
     });
-    welcomeSnakeButton.addEventListener("click", () => welcomeDialog.close("snake"));
+    dialogMainMenuButton.addEventListener("click", () => welcomeDialog.close("main-menu"));
     viewBoardButton.addEventListener("click", () => welcomeDialog.close("view"));
     welcomeDialog.addEventListener("close", () => {
-      if (dialogMode === "welcome" || dialogMode === "ready") {
-        gameContent.hidden = false;
+      if (dialogMode === "ready") {
         const size = pendingBoardSize || { rows, cols };
         startNewGame(size.rows, size.cols);
         pendingBoardSize = null;
-        if (welcomeDialog.returnValue === "snake") {
-          resetSnake();
-          switchGame("snake");
-          snakeStartButton.focus({ preventScroll: true });
-        } else {
-          switchGame("minesweeper");
-          boardElement.querySelector("button").focus({ preventScroll: true });
-        }
+        booksMode = false;
+        showingMainMenu = false;
+        switchGame("minesweeper");
+        boardElement.querySelector("button").focus({ preventScroll: true });
+      } else if (welcomeDialog.returnValue === "main-menu") {
+        showMainMenu();
+      } else if (welcomeDialog.returnValue === "restart" && dialogMode.startsWith("snake-")) {
+        booksMode = false;
+        showingMainMenu = false;
+        switchGame("snake");
+        startSnakeGame();
+        snakeStartButton.focus({ preventScroll: true });
       } else if (welcomeDialog.returnValue === "restart") {
-        // Replay the completed board size, even if the settings were edited mid-game.
-        rowsInput.value = rows;
-        colsInput.value = cols;
-        requestNewGame();
+        booksMode = false;
+        showingMainMenu = false;
+        rowsInput.value = String(rows);
+        colsInput.value = String(cols);
+        startNewGame(rows, cols);
+        switchGame("minesweeper");
+        boardElement.querySelector("button").focus({ preventScroll: true });
+      } else if (dialogMode === "snake-win" || dialogMode === "snake-loss") {
+        snakeStartButton.focus({ preventScroll: true });
       } else {
         newGameButton.focus({ preventScroll: true });
       }
@@ -1169,7 +1364,7 @@
       setBackgroundPaused(event.matches);
     });
     setBackgroundPaused(backgroundPaused);
-    showGameDialog("welcome");
+    updatePageView();
   </script>
 </body>
 </html>

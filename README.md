@@ -1,6 +1,6 @@
 # VP Mini Arcade
 
-Two standalone browser games, Minesweeper and Snake. The published site is in `public/` and uses no build tools or external services.
+The arcade offers two standalone browser games, Minesweeper and Snake, plus a Books section marked as coming soon. The published site is in `public/` and uses no build tools or external services.
 
 ## Publish with GitHub Pages
 
