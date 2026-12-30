@@ -1,6 +1,6 @@
-# VP Minesweeper
+# VP Mini Arcade
 
-A standalone browser Minesweeper game. The published site is in `public/` and uses no build tools or external services.
+Two standalone browser games, Minesweeper and Snake. The published site is in `public/` and uses no build tools or external services.
 
 ## Publish with GitHub Pages
 

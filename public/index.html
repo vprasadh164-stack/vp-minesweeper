@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#dce7e2">
-  <title>VP Minesweeper — Simple Minesweeper</title>
+  <title>VP Mini Arcade — Minesweeper</title>
   <style>
     :root {
       color-scheme: light;
@@ -71,6 +71,7 @@
     .welcome-dialog p:not(.eyebrow) { margin: 0; color: #596c62; line-height: 1.6; }
     .welcome-dialog .primary { margin-top: 24px; min-height: 46px; }
     .welcome-dialog .secondary { margin-top: 9px; }
+    .welcome-dialog [hidden] { display: none; }
     .dialog-symbol { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; background: #e8f0e6; font-size: 1.8rem; }
     .welcome-dialog[data-state="win"] .dialog-symbol { background: #fff1cd; }
     .welcome-dialog[data-state="loss"] .dialog-symbol { background: #e6edf3; }
@@ -228,6 +229,22 @@
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
     label { display: block; color: #42534c; font-size: .78rem; font-weight: 750; }
 
+    .game-picker { display: flex; gap: 8px; margin-bottom: 18px; padding: 5px; border: 1px solid var(--line); border-radius: 13px; background: rgba(250, 253, 249, .9); }
+    .game-picker button { flex: 1; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 9px; background: transparent; color: #53665b; font-weight: 750; cursor: pointer; }
+    .game-picker button[aria-pressed="true"] { background: var(--green); color: #fff; }
+    .game-picker button:focus-visible, .direction-pad button:focus-visible { outline: 3px solid #8bbda0; outline-offset: 2px; }
+
+    .snake-board-wrap { width: min(100%, 400px); margin: 0 auto; overflow: hidden; border: 1px solid #dce5db; border-radius: 13px; background: #edf2eb; }
+    .snake-board { display: block; width: 100%; height: auto; aspect-ratio: 1; touch-action: none; }
+    .snake-score { margin: 12px 2px 0; color: var(--muted); font-size: .86rem; text-align: right; }
+    .direction-pad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 44px); justify-content: center; gap: 7px; margin-top: 16px; }
+    .direction-pad button { border: 1px solid #d8e1d7; border-radius: 10px; background: #fff; color: #365348; font-size: 1.15rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+    .direction-pad button:hover { background: #f0f5ef; }
+    .direction-pad button[data-direction="up"] { grid-column: 2; grid-row: 1; }
+    .direction-pad button[data-direction="left"] { grid-column: 1; grid-row: 2; }
+    .direction-pad button[data-direction="down"] { grid-column: 2; grid-row: 2; }
+    .direction-pad button[data-direction="right"] { grid-column: 3; grid-row: 2; }
+
     input[type="number"] {
       width: 100%;
       margin-top: 7px;
@@ -295,6 +312,7 @@
     <p id="welcome-message">Welcome to the game. Take your time, trust the numbers, and have fun. Hope you win!</p>
     <blockquote class="dialog-quote" id="dialog-quote" hidden></blockquote>
     <button class="primary" id="welcome-start" type="button" autofocus>Let’s play</button>
+    <button class="secondary" id="welcome-snake" type="button">Play Snake instead</button>
     <button class="secondary" id="dialog-view-board" type="button" hidden>View board</button>
   </dialog>
 
@@ -309,6 +327,12 @@
     </header>
 
     <div class="game-content" id="game-content" hidden>
+      <nav class="game-picker" aria-label="Choose a game">
+        <button id="pick-minesweeper" type="button" aria-pressed="true">Minesweeper</button>
+        <button id="pick-snake" type="button" aria-pressed="false">Snake</button>
+      </nav>
+
+      <div id="minesweeper-game">
       <div class="game-layout">
         <section class="panel board-panel" aria-labelledby="board-title">
           <div class="board-heading">
@@ -350,6 +374,41 @@
           <li><span>✨</span><span>Reveal every safe square to win. The first reveal is always safe.</span></li>
         </ul>
       </section>
+      </div>
+
+      <div id="snake-game" hidden>
+        <div class="game-layout">
+          <section class="panel board-panel" aria-labelledby="snake-board-title">
+            <div class="board-heading">
+              <h2 id="snake-board-title">Snake</h2>
+              <span class="board-size">20 × 20</span>
+            </div>
+            <div class="status" id="snake-status" role="status" aria-live="polite">Press Start game, then use the arrow keys or direction buttons.</div>
+            <div class="snake-board-wrap">
+              <canvas class="snake-board" id="snake-board" width="400" height="400" role="img" aria-label="Snake game board. Press Start game to begin."></canvas>
+            </div>
+            <p class="snake-score" id="snake-score">Score: 0</p>
+          </section>
+
+          <aside class="side-panel">
+            <section class="panel settings" aria-labelledby="snake-controls-title">
+              <h2 id="snake-controls-title">Controls</h2>
+              <p>Guide the snake to the apples. Each apple makes the snake longer. Don’t hit a wall or run into yourself.</p>
+              <button class="primary" id="snake-start" type="button">Start game</button>
+              <div class="direction-pad" aria-label="Snake direction controls">
+                <button type="button" data-direction="up" aria-label="Move up">↑</button>
+                <button type="button" data-direction="left" aria-label="Move left">←</button>
+                <button type="button" data-direction="down" aria-label="Move down">↓</button>
+                <button type="button" data-direction="right" aria-label="Move right">→</button>
+              </div>
+            </section>
+            <section class="panel settings" aria-labelledby="snake-help-title">
+              <h2 id="snake-help-title">How to play</h2>
+              <p>Use the arrow keys or W, A, S, D. On a phone or tablet, tap the direction buttons. Eat apples to score and grow.</p>
+            </section>
+          </aside>
+        </div>
+      </div>
     </div>
 
     <footer>Play right in your browser. No account needed to play.</footer>
@@ -372,6 +431,7 @@
     const flagModeButton = document.querySelector("#flag-mode");
     const welcomeDialog = document.querySelector("#welcome-dialog");
     const welcomeStartButton = document.querySelector("#welcome-start");
+    const welcomeSnakeButton = document.querySelector("#welcome-snake");
     const dialogEyebrow = document.querySelector("#dialog-eyebrow");
     const dialogSymbol = document.querySelector("#dialog-symbol");
     const dialogQuote = document.querySelector("#dialog-quote");
@@ -383,6 +443,19 @@
     const scenery = document.querySelector("#scenery");
     const motionToggle = document.querySelector("#motion-toggle");
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const minesweeperGame = document.querySelector("#minesweeper-game");
+    const snakeGame = document.querySelector("#snake-game");
+    const minesweeperPicker = document.querySelector("#pick-minesweeper");
+    const snakePicker = document.querySelector("#pick-snake");
+    const snakeCanvas = document.querySelector("#snake-board");
+    const snakeContext = snakeCanvas.getContext("2d");
+    const snakeStatus = document.querySelector("#snake-status");
+    const snakeScoreElement = document.querySelector("#snake-score");
+    const snakeStartButton = document.querySelector("#snake-start");
+    const pageTitle = document.querySelector("header h1");
+    const pageIntro = document.querySelector("header .intro");
+    const minesweeperIntro = pageIntro.textContent;
+    const snakeIntro = "A classic arcade challenge. Guide your snake, collect apples, and see how long you can grow.";
 
     const encouragements = [
       "Every new board is a fresh beginning.",
@@ -407,6 +480,16 @@
     let backgroundPaused = motionPreference.matches;
     let touchGesture = null;
     let suppressTouchClickUntil = 0;
+    let activeGame = "minesweeper";
+    const snakeGridSize = 20;
+    let snake = [];
+    let snakeFood = null;
+    let snakeDirection = { x: 1, y: 0 };
+    let snakeNextDirection = { x: 1, y: 0 };
+    let snakeScore = 0;
+    let snakeTimer = null;
+    let snakeHasStarted = false;
+    let snakeGameOver = false;
 
     function cancelTouchGesture() {
       if (!touchGesture) return;
@@ -492,6 +575,168 @@
       motionToggle.textContent = paused ? "Play background" : "Pause background";
     }
 
+    function switchGame(game) {
+      if (activeGame === "snake" && game !== "snake" && snakeTimer !== null) {
+        clearInterval(snakeTimer);
+        snakeTimer = null;
+        if (!snakeGameOver) {
+          snakeStatus.textContent = "Game paused. Choose Snake and press Resume game to continue.";
+          snakeStartButton.textContent = "Resume game";
+        }
+      }
+
+      activeGame = game;
+      const isSnake = game === "snake";
+      minesweeperGame.hidden = isSnake;
+      snakeGame.hidden = !isSnake;
+      minesweeperPicker.setAttribute("aria-pressed", String(!isSnake));
+      snakePicker.setAttribute("aria-pressed", String(isSnake));
+      pageTitle.textContent = isSnake ? "Snake" : "Minesweeper";
+      pageIntro.textContent = isSnake ? snakeIntro : minesweeperIntro;
+      document.title = isSnake ? "VP Mini Arcade — Snake" : "VP Mini Arcade — Minesweeper";
+
+      if (isSnake) drawSnake();
+    }
+
+    function resetSnake() {
+      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      snakeDirection = { x: 1, y: 0 };
+      snakeNextDirection = { x: 1, y: 0 };
+      snakeScore = 0;
+      snakeHasStarted = false;
+      snakeGameOver = false;
+      snakeFood = placeSnakeFood();
+      snakeScoreElement.textContent = "Score: 0";
+      snakeStatus.textContent = "Press Start game, then use the arrow keys or direction buttons.";
+      snakeStartButton.textContent = "Start game";
+      drawSnake();
+    }
+
+    function placeSnakeFood() {
+      const openCells = [];
+      for (let y = 0; y < snakeGridSize; y += 1) {
+        for (let x = 0; x < snakeGridSize; x += 1) {
+          if (!snake.some((segment) => segment.x === x && segment.y === y)) {
+            openCells.push({ x, y });
+          }
+        }
+      }
+      if (openCells.length === 0) return null;
+      return openCells[Math.floor(Math.random() * openCells.length)];
+    }
+
+    function drawSnake() {
+      const cellSize = snakeCanvas.width / snakeGridSize;
+      snakeContext.fillStyle = "#f3f7f0";
+      snakeContext.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+      snakeContext.strokeStyle = "#e3ebdf";
+      snakeContext.lineWidth = 1;
+      for (let line = 1; line < snakeGridSize; line += 1) {
+        const position = line * cellSize;
+        snakeContext.beginPath();
+        snakeContext.moveTo(position, 0);
+        snakeContext.lineTo(position, snakeCanvas.height);
+        snakeContext.moveTo(0, position);
+        snakeContext.lineTo(snakeCanvas.width, position);
+        snakeContext.stroke();
+      }
+
+      if (snakeFood) {
+        snakeContext.fillStyle = "#c9563b";
+        snakeContext.beginPath();
+        snakeContext.arc(
+          (snakeFood.x + 0.5) * cellSize,
+          (snakeFood.y + 0.5) * cellSize,
+          cellSize * 0.34,
+          0,
+          Math.PI * 2
+        );
+        snakeContext.fill();
+      }
+
+      snake.forEach((segment, index) => {
+        snakeContext.fillStyle = index === 0 ? "#245441" : "#4d8a68";
+        snakeContext.beginPath();
+        snakeContext.roundRect(
+          segment.x * cellSize + 1,
+          segment.y * cellSize + 1,
+          cellSize - 2,
+          cellSize - 2,
+          cellSize * 0.25
+        );
+        snakeContext.fill();
+      });
+
+      snakeCanvas.setAttribute("aria-label", `Snake game board. Score: ${snakeScore}. Snake length: ${snake.length}.`);
+    }
+
+    function setSnakeDirection(direction) {
+      const directions = {
+        up: { x: 0, y: -1 },
+        down: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+        right: { x: 1, y: 0 }
+      };
+      const next = directions[direction];
+      if (!next || (next.x === -snakeDirection.x && next.y === -snakeDirection.y)) return;
+      snakeNextDirection = next;
+    }
+
+    function endSnakeGame(won) {
+      clearInterval(snakeTimer);
+      snakeTimer = null;
+      snakeGameOver = true;
+      snakeStatus.textContent = won
+        ? `You filled the board! You win with ${snakeScore} points.`
+        : `Game over! Final score: ${snakeScore}. Press Play again for a new game.`;
+      snakeStartButton.textContent = "Play again";
+    }
+
+    function moveSnake() {
+      snakeDirection = snakeNextDirection;
+      const head = snake[0];
+      const nextHead = { x: head.x + snakeDirection.x, y: head.y + snakeDirection.y };
+      const eating = snakeFood && nextHead.x === snakeFood.x && nextHead.y === snakeFood.y;
+      const bodyToCheck = eating ? snake : snake.slice(0, -1);
+      const hitsBody = bodyToCheck.some((segment) => segment.x === nextHead.x && segment.y === nextHead.y);
+
+      if (nextHead.x < 0 || nextHead.x >= snakeGridSize ||
+          nextHead.y < 0 || nextHead.y >= snakeGridSize || hitsBody) {
+        endSnakeGame(false);
+        return;
+      }
+
+      snake.unshift(nextHead);
+      if (eating) {
+        snakeScore += 10;
+        snakeScoreElement.textContent = `Score: ${snakeScore}`;
+        snakeFood = placeSnakeFood();
+        if (!snakeFood) {
+          drawSnake();
+          endSnakeGame(true);
+          return;
+        }
+      } else {
+        snake.pop();
+      }
+      drawSnake();
+    }
+
+    function startSnakeGame() {
+      if (snakeTimer !== null) {
+        clearInterval(snakeTimer);
+        snakeTimer = null;
+        snakeStatus.textContent = "Game paused. Press Resume game when you’re ready.";
+        snakeStartButton.textContent = "Resume game";
+        return;
+      }
+      if (snakeGameOver || !snakeHasStarted) resetSnake();
+      snakeHasStarted = true;
+      snakeStatus.textContent = "Use the arrow keys or direction buttons to collect apples.";
+      snakeStartButton.textContent = "Pause game";
+      snakeTimer = setInterval(moveSnake, 140);
+    }
+
     function showGameDialog(mode) {
       dialogMode = mode;
       welcomeDialog.dataset.state = mode;
@@ -499,6 +744,7 @@
       const isResult = mode === "win" || mode === "loss";
       viewBoardButton.hidden = !isResult;
       dialogQuote.hidden = !isResult;
+      welcomeSnakeButton.hidden = mode !== "welcome";
       welcomeStartButton.textContent = isResult ? "Start new game" : "Let’s play";
 
       if (mode === "win") {
@@ -717,6 +963,30 @@
     }
 
     settingsForm.addEventListener("submit", requestNewGame);
+    minesweeperPicker.addEventListener("click", () => switchGame("minesweeper"));
+    snakePicker.addEventListener("click", () => switchGame("snake"));
+    snakeStartButton.addEventListener("click", startSnakeGame);
+    document.querySelectorAll(".direction-pad button").forEach((button) => {
+      button.addEventListener("click", () => setSnakeDirection(button.dataset.direction));
+    });
+    window.addEventListener("keydown", (event) => {
+      if (activeGame !== "snake") return;
+      const keyDirections = {
+        ArrowUp: "up",
+        ArrowDown: "down",
+        ArrowLeft: "left",
+        ArrowRight: "right",
+        w: "up",
+        s: "down",
+        a: "left",
+        d: "right"
+      };
+      const direction = keyDirections[event.key] || keyDirections[event.key.toLowerCase()];
+      if (direction) {
+        event.preventDefault();
+        setSnakeDirection(direction);
+      }
+    });
     flagModeButton.addEventListener("click", () => {
       flagMode = !flagMode;
       flagModeButton.setAttribute("aria-pressed", String(flagMode));
@@ -727,6 +997,7 @@
       const isResult = dialogMode === "win" || dialogMode === "loss";
       welcomeDialog.close(isResult ? "restart" : "play");
     });
+    welcomeSnakeButton.addEventListener("click", () => welcomeDialog.close("snake"));
     viewBoardButton.addEventListener("click", () => welcomeDialog.close("view"));
     welcomeDialog.addEventListener("close", () => {
       if (dialogMode === "welcome" || dialogMode === "ready") {
@@ -734,7 +1005,14 @@
         const size = pendingBoardSize || { rows, cols };
         startNewGame(size.rows, size.cols);
         pendingBoardSize = null;
-        boardElement.querySelector("button").focus({ preventScroll: true });
+        if (welcomeDialog.returnValue === "snake") {
+          resetSnake();
+          switchGame("snake");
+          snakeStartButton.focus({ preventScroll: true });
+        } else {
+          switchGame("minesweeper");
+          boardElement.querySelector("button").focus({ preventScroll: true });
+        }
       } else if (welcomeDialog.returnValue === "restart") {
         // Replay the completed board size, even if the settings were edited mid-game.
         rowsInput.value = rows;
