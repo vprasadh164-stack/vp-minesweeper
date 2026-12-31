@@ -383,6 +383,35 @@
     .tile[data-value="128"], .tile[data-value="256"], .tile[data-value="512"] { background: #d4b956; color: #fff; font-size: clamp(.9rem, 5vw, 1.65rem); }
     .tile[data-value="1024"], .tile[data-value="2048"] { background: #b99a35; color: #fff; font-size: clamp(.8rem, 4vw, 1.35rem); }
     .tile-score { margin: 12px 2px 0; color: var(--muted); font-size: .86rem; text-align: right; }
+    .memory-grid {
+      display: grid;
+      width: min(100%, 580px);
+      grid-template-columns: repeat(var(--memory-columns, 4), minmax(0, 1fr));
+      gap: clamp(6px, 1.8vw, 12px);
+      margin: 0 auto;
+    }
+
+    .memory-card {
+      display: grid;
+      min-width: 0;
+      aspect-ratio: 1;
+      place-items: center;
+      padding: 4px;
+      border: 1px solid #cbd8ca;
+      border-radius: 12px;
+      background: #fff;
+      color: #365348;
+      font-size: clamp(1.2rem, 5vw, 2.5rem);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .memory-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(34, 55, 45, .1); }
+    .memory-card.is-hidden { border-color: #648875; background: linear-gradient(145deg, #6d9a7e, #326c58); color: #fff; font-size: clamp(1rem, 4vw, 1.75rem); }
+    .memory-card.is-matched { border-color: #b6d2bc; background: #eff8f1; }
+    .memory-card:disabled { cursor: default; }
+    .memory-card:focus-visible { outline: 3px solid #8bbda0; outline-offset: 2px; }
     .game-controls-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
     .game-controls-row > * { flex: 1; }
     .game-controls-row .primary { margin-top: 0; }
@@ -581,6 +610,22 @@
             <span class="game-card-cta">Play Sudoku →</span>
           </span>
         </button>
+        <button class="game-card" id="play-memory" type="button">
+          <span class="game-card-art" aria-hidden="true">
+            <svg viewBox="0 0 160 120" role="presentation">
+              <rect x="24" y="22" width="47" height="65" rx="8" fill="#fff" stroke="#a8c1ae" stroke-width="3" transform="rotate(-10 48 54)"/>
+              <rect x="89" y="20" width="47" height="65" rx="8" fill="#fff" stroke="#a8c1ae" stroke-width="3" transform="rotate(9 112 52)"/>
+              <rect x="48" y="36" width="47" height="65" rx="8" fill="#326c58"/>
+              <path d="M71 51 74 60 83 60 76 66 79 75 71 70 63 75 66 66 59 60 68 60Z" fill="#fff3ce"/>
+              <path d="M112 38 114 44 120 44 115 48 117 54 112 50 107 54 109 48 104 44 110 44Z" fill="#c94e38"/>
+            </svg>
+          </span>
+          <span class="game-card-copy">
+            <span class="game-card-title">Memory Match</span>
+            <span class="game-card-description">Flip cards, find the pairs, and see how few moves you need.</span>
+            <span class="game-card-cta">Play Memory Match →</span>
+          </span>
+        </button>
       </div>
     </section>
 
@@ -597,6 +642,7 @@
         <button id="pick-snake" type="button" aria-pressed="false">Snake</button>
         <button id="pick-2048" type="button" aria-pressed="false">2048</button>
         <button id="pick-sudoku" type="button" aria-pressed="false">Sudoku</button>
+        <button id="pick-memory" type="button" aria-pressed="false">Memory Match</button>
         <button class="main-menu-button" id="back-to-menu" type="button">Main menu</button>
       </nav>
 
@@ -745,6 +791,34 @@
           </aside>
         </div>
       </div>
+
+      <div id="memory-game" hidden>
+        <div class="game-layout">
+          <section class="panel board-panel" aria-labelledby="memory-title">
+            <div class="board-heading">
+              <h2 id="memory-title">Memory Match</h2>
+              <span class="board-size" id="memory-board-size">4 × 4</span>
+            </div>
+            <div class="status" id="memory-status" role="status" aria-live="polite">Flip two cards to find a matching pair.</div>
+            <div class="memory-grid" id="memory-board" role="group" aria-label="Memory cards"></div>
+            <p class="tile-score" id="memory-moves">Moves: 0</p>
+            <p class="tile-score" id="memory-pairs">Pairs found: 0 / 8</p>
+          </section>
+          <aside class="side-panel">
+            <section class="panel settings">
+              <h2>New game</h2>
+              <p>Find every matching pair. Fewer moves means a sharper memory.</p>
+              <label for="memory-size">Board size</label>
+              <select class="difficulty-select" id="memory-size">
+                <option value="easy">Easy · 4 × 4</option>
+                <option value="medium">Medium · 4 × 6</option>
+                <option value="hard">Hard · 6 × 6</option>
+              </select>
+              <button class="primary" id="new-memory" type="button">Start new game</button>
+            </section>
+          </aside>
+        </div>
+      </div>
     </div>
 
     <footer>Play right in your browser. No account needed to play.</footer>
@@ -784,6 +858,7 @@
     const playSnakeButton = document.querySelector("#play-snake");
     const play2048Button = document.querySelector("#play-2048");
     const playSudokuButton = document.querySelector("#play-sudoku");
+    const playMemoryButton = document.querySelector("#play-memory");
     const backToMenuButton = document.querySelector("#back-to-menu");
     const newGameButton = document.querySelector("#new-game");
     const scenery = document.querySelector("#scenery");
@@ -793,10 +868,12 @@
     const snakeGame = document.querySelector("#snake-game");
     const game2048 = document.querySelector("#game-2048");
     const sudokuGame = document.querySelector("#sudoku-game");
+    const memoryGame = document.querySelector("#memory-game");
     const minesweeperPicker = document.querySelector("#pick-minesweeper");
     const snakePicker = document.querySelector("#pick-snake");
     const game2048Picker = document.querySelector("#pick-2048");
     const sudokuPicker = document.querySelector("#pick-sudoku");
+    const memoryPicker = document.querySelector("#pick-memory");
     const snakeCanvas = document.querySelector("#snake-board");
     const snakeContext = snakeCanvas.getContext("2d");
     const snakeStatus = document.querySelector("#snake-status");
@@ -810,6 +887,12 @@
     const sudokuStatus = document.querySelector("#sudoku-status");
     const sudokuDifficulty = document.querySelector("#sudoku-difficulty");
     const sudokuDifficultyLabel = document.querySelector("#sudoku-difficulty-label");
+    const memoryBoard = document.querySelector("#memory-board");
+    const memoryStatus = document.querySelector("#memory-status");
+    const memoryMovesElement = document.querySelector("#memory-moves");
+    const memoryPairsElement = document.querySelector("#memory-pairs");
+    const memoryBoardSize = document.querySelector("#memory-board-size");
+    const memorySizeSelect = document.querySelector("#memory-size");
     const pageTitle = document.querySelector("header h1");
     const pageIntro = document.querySelector("header .intro");
     const arcadeIntro = "Choose a game to play, or explore the reading nook coming soon.";
@@ -817,6 +900,7 @@
     const snakeIntro = "A classic arcade challenge. Guide your snake, collect cherries, and see how long you can grow.";
     const game2048Intro = "Slide the tiles, combine matching numbers, and aim for 2048.";
     const sudokuIntro = "Use logic to fill every row, column, and 3 × 3 box with the numbers 1–9.";
+    const memoryIntro = "Flip cards, find matching pairs, and test your memory.";
     const booksIntro = "A new reading nook is on its way.";
 
     const encouragements = [
@@ -875,6 +959,14 @@
     let sudokuSelection = 0;
     let sudokuComplete = false;
     let tilePointerStart = null;
+    let memoryCards = [];
+    let memoryColumns = 4;
+    let memoryFirstCard = null;
+    let memoryMoves = 0;
+    let memoryMatchedPairs = 0;
+    let memoryLocked = false;
+    let memoryTimeout = null;
+    let memoryRound = 0;
 
     function cancelTouchGesture() {
       if (!touchGesture) return;
@@ -981,7 +1073,8 @@
           minesweeper: ["Minesweeper", minesweeperIntro],
           snake: ["Snake", snakeIntro],
           "2048": ["2048", game2048Intro],
-          sudoku: ["Sudoku", sudokuIntro]
+          sudoku: ["Sudoku", sudokuIntro],
+          memory: ["Memory Match", memoryIntro]
         };
         const [title, intro] = pageDetails[activeGame];
         pageTitle.textContent = title;
@@ -1020,12 +1113,14 @@
       if (game === "snake") resetSnake();
       else if (game === "2048") reset2048();
       else if (game === "sudoku") createSudokuGame();
+      else if (game === "memory") startMemoryGame();
       else startNewGame(rows, cols);
       switchGame(game);
       updatePageView();
       if (game === "snake") snakeStartButton.focus({ preventScroll: true });
       else if (game === "2048") tileBoard.focus({ preventScroll: true });
       else if (game === "sudoku") sudokuBoard.querySelector("button").focus({ preventScroll: true });
+      else if (game === "memory") memoryBoard.querySelector("button").focus({ preventScroll: true });
       else boardElement.querySelector("button").focus({ preventScroll: true });
     }
 
@@ -1043,13 +1138,15 @@
         minesweeper: minesweeperGame,
         snake: snakeGame,
         "2048": game2048,
-        sudoku: sudokuGame
+        sudoku: sudokuGame,
+        memory: memoryGame
       };
       const gamePickers = {
         minesweeper: minesweeperPicker,
         snake: snakePicker,
         "2048": game2048Picker,
-        sudoku: sudokuPicker
+        sudoku: sudokuPicker,
+        memory: memoryPicker
       };
       for (const [name, section] of Object.entries(gameSections)) {
         section.hidden = name !== game;
@@ -1058,6 +1155,7 @@
       if (game === "minesweeper" && boardElement.children.length === 0) startNewGame(rows, cols);
       if (game === "2048" && tiles2048.length === 0) reset2048();
       if (game === "sudoku" && sudokuPuzzle.length === 0) createSudokuGame();
+      if (game === "memory" && memoryCards.length === 0) startMemoryGame();
       updatePageView();
 
       if (game === "snake") drawSnake();
@@ -1336,6 +1434,118 @@
       snakeLastStep = performance.now();
       snakeAnimationStart = snakeLastStep;
       snakeAnimationFrame = requestAnimationFrame(animateSnake);
+    }
+
+    function renderMemoryBoard() {
+      memoryBoard.style.setProperty("--memory-columns", String(memoryColumns));
+      if (memoryBoard.children.length !== memoryCards.length) {
+        memoryBoard.replaceChildren();
+        memoryCards.forEach((_, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "memory-card is-hidden";
+          button.addEventListener("click", () => revealMemoryCard(index));
+          memoryBoard.append(button);
+        });
+      }
+
+      memoryCards.forEach((card, index) => {
+        const button = memoryBoard.children[index];
+        button.className = "memory-card";
+        if (card.matched) button.classList.add("is-matched");
+        else if (!card.revealed) button.classList.add("is-hidden");
+        button.disabled = card.matched;
+        button.setAttribute("aria-pressed", String(card.revealed || card.matched));
+        button.setAttribute(
+          "aria-label",
+          card.matched
+            ? `Card ${index + 1}, ${card.symbol}, matched`
+            : card.revealed
+              ? `Card ${index + 1}, ${card.symbol}, revealed`
+              : `Card ${index + 1}, face down`
+        );
+        button.textContent = card.revealed || card.matched ? card.symbol : "✦";
+      });
+
+      memoryBoardSize.textContent = `${memoryCards.length / memoryColumns} × ${memoryColumns}`;
+      memoryMovesElement.textContent = `Moves: ${memoryMoves}`;
+      memoryPairsElement.textContent = `Pairs found: ${memoryMatchedPairs} / ${memoryCards.length / 2}`;
+    }
+
+    function startMemoryGame() {
+      memoryRound += 1;
+      if (memoryTimeout !== null) clearTimeout(memoryTimeout);
+      memoryTimeout = null;
+      memoryLocked = false;
+      memoryFirstCard = null;
+      memoryMoves = 0;
+      memoryMatchedPairs = 0;
+      memoryStatus.dataset.state = "";
+      memoryStatus.textContent = "Flip two cards to find a matching pair.";
+
+      const sizes = {
+        easy: { rows: 4, columns: 4 },
+        medium: { rows: 4, columns: 6 },
+        hard: { rows: 6, columns: 6 }
+      };
+      const size = sizes[memorySizeSelect.value];
+      memoryColumns = size.columns;
+      const pairCount = (size.rows * size.columns) / 2;
+      const symbols = ["🍎", "🍋", "🍇", "🍒", "🍉", "🍓", "🥝", "🍑", "🍍", "🥑", "🌻", "🌈", "🦋", "🐢", "🐸", "🐧", "🐞", "🦊"];
+      memoryCards = shuffled(symbols)
+        .slice(0, pairCount)
+        .flatMap((symbol) => [
+          { symbol, revealed: false, matched: false },
+          { symbol, revealed: false, matched: false }
+        ]);
+      memoryCards = shuffled(memoryCards);
+      renderMemoryBoard();
+    }
+
+    function revealMemoryCard(index) {
+      const card = memoryCards[index];
+      if (memoryLocked || !card || card.revealed || card.matched) return;
+      card.revealed = true;
+
+      if (memoryFirstCard === null) {
+        memoryFirstCard = index;
+        memoryStatus.textContent = "Now find its matching card.";
+        renderMemoryBoard();
+        return;
+      }
+
+      memoryMoves += 1;
+      const firstIndex = memoryFirstCard;
+      const firstCard = memoryCards[firstIndex];
+      memoryFirstCard = null;
+
+      if (firstCard.symbol === card.symbol) {
+        firstCard.matched = true;
+        card.matched = true;
+        memoryMatchedPairs += 1;
+        if (memoryMatchedPairs === memoryCards.length / 2) {
+          memoryStatus.dataset.state = "win";
+          memoryStatus.textContent = `You found every pair in ${memoryMoves} moves! Nicely done.`;
+        } else {
+          memoryStatus.textContent = "A match! Find another pair.";
+        }
+        renderMemoryBoard();
+        return;
+      }
+
+      memoryLocked = true;
+      memoryStatus.textContent = "Not a match. Take another look, then try again.";
+      renderMemoryBoard();
+      const round = memoryRound;
+      memoryTimeout = setTimeout(() => {
+        if (round !== memoryRound) return;
+        memoryCards[firstIndex].revealed = false;
+        memoryCards[index].revealed = false;
+        memoryLocked = false;
+        memoryTimeout = null;
+        memoryStatus.textContent = "Flip two cards to find a matching pair.";
+        renderMemoryBoard();
+      }, 700);
     }
 
     function ensure2048Slots() {
@@ -1988,6 +2198,7 @@
     playSnakeButton.addEventListener("click", () => startSelectedGame("snake"));
     play2048Button.addEventListener("click", () => startSelectedGame("2048"));
     playSudokuButton.addEventListener("click", () => startSelectedGame("sudoku"));
+    playMemoryButton.addEventListener("click", () => startSelectedGame("memory"));
     showGamesButton.addEventListener("click", () => setExperience("games"));
     showBooksButton.addEventListener("click", () => setExperience("books"));
     backToMenuButton.addEventListener("click", showMainMenu);
@@ -1995,6 +2206,7 @@
     snakePicker.addEventListener("click", () => switchGame("snake"));
     game2048Picker.addEventListener("click", () => switchGame("2048"));
     sudokuPicker.addEventListener("click", () => switchGame("sudoku"));
+    memoryPicker.addEventListener("click", () => switchGame("memory"));
     snakeStartButton.addEventListener("click", startSnakeGame);
     document.querySelectorAll(".direction-pad button").forEach((button) => {
       button.addEventListener("click", () => {
@@ -2006,6 +2218,7 @@
     document.querySelector("#restart-2048").addEventListener("click", reset2048);
     undo2048Button.addEventListener("click", undo2048);
     document.querySelector("#new-sudoku").addEventListener("click", createSudokuGame);
+    document.querySelector("#new-memory").addEventListener("click", startMemoryGame);
     document.querySelectorAll("[data-sudoku-value]").forEach((button) => {
       button.addEventListener("click", () => enterSudokuValue(Number(button.dataset.sudokuValue)));
     });

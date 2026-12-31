@@ -1,6 +1,6 @@
 # VP Mini Arcade
 
-The arcade offers four standalone browser games: Minesweeper, Snake, 2048, and Sudoku. 2048 supports repeatable two-move undo and smooth tile movement. It also includes a Books section marked as coming soon. The published site is in `public/` and uses no build tools or external services.
+The arcade offers five standalone browser games: Minesweeper, Snake, 2048, Sudoku, and Memory Match. 2048 supports repeatable two-move undo and smooth tile movement. Memory Match includes three board sizes and a move counter. The arcade also includes a Books section marked as coming soon. The published site is in `public/` and uses no build tools or external services.
 
 ## Publish with GitHub Pages
 
